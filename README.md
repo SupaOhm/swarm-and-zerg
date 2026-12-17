@@ -2,13 +2,13 @@
 
 **SWARM IT. ZERG IT. RUN THE TESTS.**
 
-Two xQc-inspired skills for parallel coding. **Swarm** splits a task across agents. **Zerg** sends in a second wave to see what the first wave missed.
+Seven xQc-inspired skills for coding agents. **Swarm** splits the work. **Zerg** sends in a second wave. When chat wants results, ask the agent to **prove it**.
 
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-SKILL.md-5865F2)](https://agentskills.io/specification)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/SupaOhm/swarm-and-zerg)](https://github.com/SupaOhm/swarm-and-zerg/stargazers)
 
-[Install](#install) · [Try it](#try-it) · [How it works](#how-it-works) · [Any agent](#use-it-with-any-agent)
+[Install](#install) · [Try it](#try-it) · [All seven skills](#the-skill-roster) · [Any agent](#use-it-with-any-agent)
 
 ## Install
 
@@ -18,7 +18,7 @@ With Node.js installed, run this in the project where you want to use the skills
 npx skills add SupaOhm/swarm-and-zerg
 ```
 
-Choose **swarm**, **zerg**, or both, then select your agent in the installer. Start a new session in that project. The [skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) supports agents including Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and OpenCode.
+Choose the skills you want, then select your agent in the installer. Start a new session in that project. The [skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) supports agents including Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and OpenCode.
 
 <details>
 <summary>Install one skill, target one agent, or install globally</summary>
@@ -27,10 +27,10 @@ Choose **swarm**, **zerg**, or both, then select your agent in the installer. St
 # Zerg only
 npx skills add SupaOhm/swarm-and-zerg --skill zerg
 
-# Both skills, Cursor only
+# All skills, Cursor only
 npx skills add SupaOhm/swarm-and-zerg -a cursor
 
-# Both skills for all your projects
+# Install for all your projects
 npx skills add SupaOhm/swarm-and-zerg -g
 ```
 
@@ -55,12 +55,17 @@ You can also call the skill by name, for example `/swarm` in Claude Code or `$ze
 | **Swarm it less** | Lower concurrency before launching another worker. |
 | **Stop the swarm** | Stop launching work, cancel active jobs where supported, and report partial changes. |
 
-## How it works
+## The skill roster
 
-| Skill | Default concurrency | What you get |
+| Skill | Try saying | What you get |
 | --- | --- | --- |
-| [Swarm](skills/swarm/SKILL.md) | Up to 3 workers | Disjoint assignments, an integrated diff, and a check of the combined result. |
-| [Zerg](skills/zerg/SKILL.md) | Up to 6 workers | An implementation wave, then fresh reviewers looking at what actually landed. |
+| [Swarm](skills/swarm/SKILL.md) | “Swarm it. Fix these two failing commands.” | Parallel jobs with a combined check. Up to three concurrent workers by default. |
+| [Zerg](skills/zerg/SKILL.md) | “Zerg it. Give me a second wave to check what landed.” | A build wave followed by fresh reviewers. Up to six concurrent workers by default. |
+| [Hallucinate](skills/hallucinate/SKILL.md) | “Hallucinate three weird power-ups for my ping-pong game.” | Three distinct ideas and the smallest demo that could prove one is fun. |
+| [Prove It](skills/prove-it/SKILL.md) | “You say CSV export preserves quotes. Prove it.” | A reproduction, the observed output, and a verdict. |
+| [Where Are the Bees?](skills/where-are-the-bees/SKILL.md) | “Where are the bees? Has anything landed?” | A status check grounded in actual workers and changes. |
+| [You're Fired](skills/youre-fired/SKILL.md) | “You're fired. Hand this stuck test to a fresh agent.” | A new owner gets the current diff, reproduction, and failed attempts. |
+| [Rageprompt](skills/rageprompt/SKILL.md) | “Rageprompt this voice note into a build brief.” | A clear goal, constraints, and checks pulled from your rough dictation. |
 
 The main agent owns integration. User limits and available worker slots cap concurrency. For a useful swarm, give the agent a concrete task and say what has to pass. If your session has no subagent tools, the agent works through the task directly and reports that it ran solo.
 
@@ -68,8 +73,8 @@ The main agent owns integration. User limits and available worker slots cap conc
 
 ## Use it with any agent
 
-- **Your agent supports Agent Skills.** Use the installer above, or copy the [`swarm`](skills/swarm) and [`zerg`](skills/zerg) folders into the skill directory your agent documents. Keep each `SKILL.md` in its own folder.
-- **Your agent accepts prompts and files.** Open [Swarm](skills/swarm/SKILL.md) or [Zerg](skills/zerg/SKILL.md), paste or attach the file, then say “Use this workflow on the following task” and describe your task.
+- **Your agent supports Agent Skills.** Use the installer above, or copy the folders you want from [`skills/`](skills) into the skill directory your agent documents. Keep each `SKILL.md` in its own folder.
+- **Your agent accepts prompts and files.** Open the skill from [the roster](#the-skill-roster), paste or attach it, then say “Use this workflow on the following task” and describe your task.
 - **You want to preview a skill before installing.** Read the linked `SKILL.md` files or run `npx skills add SupaOhm/swarm-and-zerg --list` to see what the installer finds.
 
 ## Where the meme came from
