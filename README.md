@@ -1,55 +1,81 @@
 # Swarm and Zerg
 
-**Swarm it. Zerg it. Run the tests.**
+**SWARM IT. ZERG IT. RUN THE TESTS.**
 
-Two open-source [Agent Skills](https://agentskills.io/specification) inspired by [xQc's vibe-coding streams](https://www.youtube.com/watch?v=9Ua34HrWjXc&t=2134s). Give your coding agent a task, then tell it to swarm. When you zerg, a second wave tries to find what the first wave missed.
+Two xQc-inspired skills for parallel coding. **Swarm** splits a task across agents. **Zerg** sends in a second wave to see what the first wave missed.
 
-| Skill | What it does |
-| --- | --- |
-| [Swarm](skills/swarm/SKILL.md) | Delegates independent parts of one task in parallel, then integrates and checks the result. Starts with up to three workers by default. |
-| [Zerg](skills/zerg/SKILL.md) | Starts with up to six workers where useful, then checks the integrated diff in a second pass. It can compare isolated implementations when there's a real design choice. |
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-SKILL.md-5865F2)](https://agentskills.io/specification)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/SupaOhm/swarm-and-zerg)](https://github.com/SupaOhm/swarm-and-zerg/stargazers)
+
+[Install](#install) · [Try it](#try-it) · [How it works](#how-it-works) · [Any agent](#use-it-with-any-agent)
 
 ## Install
 
-Run the [skills.sh CLI](https://www.skills.sh/docs/cli) from the project where you want to use the skills. The command below installs both skills for Claude Code and Codex.
+With Node.js installed, run this in the project where you want to use the skills:
 
 ```sh
-npx skills add SupaOhm/swarm-and-zerg --skill swarm --skill zerg -a claude-code -a codex
+npx skills add SupaOhm/swarm-and-zerg
 ```
 
-### Install from a checkout
+Choose **swarm**, **zerg**, or both, then select your agent in the installer. Start a new session in that project. The [skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) supports agents including Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and OpenCode.
 
-From this checkout, set `project` to the **target** project directory and run the commands for your agent. Use a new session in that project to pick up the skills.
+<details>
+<summary>Install one skill, target one agent, or install globally</summary>
 
 ```sh
-project=/absolute/path/to/your/project
+# Zerg only
+npx skills add SupaOhm/swarm-and-zerg --skill zerg
 
-# Claude Code
-mkdir -p "$project/.claude/skills"
-cp -R skills/swarm skills/zerg "$project/.claude/skills/"
+# Both skills, Cursor only
+npx skills add SupaOhm/swarm-and-zerg -a cursor
 
-# Codex
-mkdir -p "$project/.agents/skills"
-cp -R skills/swarm skills/zerg "$project/.agents/skills/"
+# Both skills for all your projects
+npx skills add SupaOhm/swarm-and-zerg -g
 ```
 
-For personal installation, use `~/.claude/skills/` or `~/.agents/skills/` as the destination. For another Agent Skills client, copy the same folders to its skill directory. If your agent loads instructions only on request, ask it to read the relevant `SKILL.md` and follow it for the task. [Claude Code skills](https://code.claude.com/docs/en/skills) · [Codex skills](https://learn.chatgpt.com/docs/build-skills)
+Run `npx skills list` to check a project install or `npx skills list -g` for a global install. [CLI reference](https://www.skills.sh/docs/cli)
+
+</details>
 
 ## Try it
 
-| | Claude Code | Codex |
+Paste one of these into your agent chat while it has your project open.
+
+> **Swarm it.** Fix the two failing tests. Give each fix its own agent if the files are independent, then run the full suite.
+
+> **Zerg it.** Add CSV export. Use at most four agents at once. After the changes land, have a fresh reviewer check quoted fields and existing CLI behavior.
+
+You can also call the skill by name, for example `/swarm` in Claude Code or `$zerg` in Codex.
+
+| Say this | What happens |
+| --- | --- |
+| **Swarm it** | Split independent jobs and run them in parallel. |
+| **Zerg it** | Broaden the work and add a verification wave. You can say it mid-swarm. |
+| **Swarm it less** | Lower concurrency before launching another worker. |
+| **Stop the swarm** | Stop launching work, cancel active jobs where supported, and report partial changes. |
+
+## How it works
+
+| Skill | Default concurrency | What you get |
 | --- | --- | --- |
-| Split independent work | `/swarm Add CSV export with CLI help and regression coverage.` | `$swarm Add CSV export with CLI help and regression coverage.` |
-| Add an independent verification pass | `/zerg Add CSV export, verify old CLI flags, and check empty and quoted fields. Use at most four agents at once.` | `$zerg Add CSV export, verify old CLI flags, and check empty and quoted fields. Use at most four agents at once.` |
+| [Swarm](skills/swarm/SKILL.md) | Up to 3 workers | Disjoint assignments, an integrated diff, and a check of the combined result. |
+| [Zerg](skills/zerg/SKILL.md) | Up to 6 workers | An implementation wave, then fresh reviewers looking at what actually landed. |
 
-Say **“swarm it less”** to reduce concurrency, **“zerg it”** to escalate an active swarm, or **“stop the swarm”** to stop it. In a single-agent session, the skills work directly and report that mode. A real swarm shows subagent activity and ends with checks from the combined checkout. [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) · [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+The main agent owns integration. User limits and available worker slots cap concurrency. For a useful swarm, give the agent a concrete task and say what has to pass. If your session has no subagent tools, the agent works through the task directly and reports that it ran solo.
 
-### What a real zerg looks like
+> **The swarm cooked.** In a live Codex test, two workers fixed separate files. Two fresh reviewers then passed 24 assertions against the combined changes. The original suite passed too.
 
-In a Codex smoke test, “Zerg it. Fix the two failing helper tests. At most two workers at once” launched two workers on separate files. After their changes landed, two fresh reviewers checked case conversion and whitespace boundaries against the combined result. The main agent ran the original tests again. Both passed.
+## Use it with any agent
 
-## Publish
+- **Your agent supports Agent Skills.** Use the installer above, or copy the [`swarm`](skills/swarm) and [`zerg`](skills/zerg) folders into the skill directory your agent documents. Keep each `SKILL.md` in its own folder.
+- **Your agent accepts prompts and files.** Open [Swarm](skills/swarm/SKILL.md) or [Zerg](skills/zerg/SKILL.md), paste or attach the file, then say “Use this workflow on the following task” and describe your task.
+- **You want to preview a skill before installing.** Read the linked `SKILL.md` files or run `npx skills add SupaOhm/swarm-and-zerg --list` to see what the installer finds.
 
-Run `npx skills add . --list` from this checkout to preview the two skills. Push the checkout to a public GitHub repository and use its slug in the install command above. skills.sh tracks installs from the CLI and lists skills automatically. [skills.sh publishing FAQ](https://www.skills.sh/docs/faq#how-do-i-get-my-skill-listed-on-the-leaderboard)
+## Where the meme came from
 
-[MIT License](LICENSE)
+xQc used “swarm it” to tell his coding agent to split tasks across subagents. He called zerging “swarming times ten.” Here, that extra effort goes into checking the work from another angle. [Watch the original clip at 35:34](https://www.youtube.com/watch?v=9Ua34HrWjXc&t=2134s)
+
+If your swarm cooked, [star the repo](https://github.com/SupaOhm/swarm-and-zerg) or [share what it built](https://github.com/SupaOhm/swarm-and-zerg/issues/new). Include the prompt, the agent you used, and what passed.
+
+[MIT License](LICENSE) · [Agent skills](https://github.com/topics/agent-skills) · [Multi-agent](https://github.com/topics/multi-agent) · [Vibe coding](https://github.com/topics/vibe-coding) · [xQc](https://github.com/topics/xqc)
