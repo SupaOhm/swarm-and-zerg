@@ -1,6 +1,6 @@
 ---
 name: hallucinate
-description: Generate deliberately unusual ideas for a game, interface, or product and optionally prototype one. Use when the user says "hallucinate" or asks for weird mechanics or creative directions for an active project.
+description: Generate deliberately unusual ideas for a game, interface, or product and optionally prototype one. Use when the user says "hallucinate" as a request for ideas, or asks for weird mechanics or creative directions for an active project. Skip it when they are asking whether a model made something up.
 license: MIT
 ---
 

@@ -1,0 +1,11 @@
+{
+  "name": "swarm-and-zerg",
+  "version": "1.0.0",
+  "description": "Say \"swarm it\" and watch the bees. Seven xQc-inspired skills for parallel coding, plus a live hive: one bee per real subagent.",
+  "author": { "name": "SupaOhm", "url": "https://github.com/SupaOhm" },
+  "homepage": "https://github.com/SupaOhm/swarm-and-zerg",
+  "repository": "https://github.com/SupaOhm/swarm-and-zerg",
+  "license": "MIT",
+  "keywords": ["swarm", "zerg", "subagents", "multi-agent", "xqc", "meme"],
+  "types": "./types/index.d.ts"
+}

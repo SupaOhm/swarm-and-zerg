@@ -1,0 +1,12 @@
+{
+  "name": "swarm-and-zerg",
+  "description": "Say \"swarm it\" and watch the bees.",
+  "owner": { "name": "SupaOhm" },
+  "plugins": [
+    {
+      "name": "swarm-and-zerg",
+      "source": "./",
+      "description": "Say \"swarm it\" and watch the bees. One bee per real subagent."
+    }
+  ]
+}
