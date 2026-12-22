@@ -1,0 +1,33 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # A check is not an install, so it does not count as one.
+  DISABLE_TELEMETRY: 1
+  DO_NOT_TRACK: 1
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --global @anthropic-ai/claude-code
+      - name: The plugin loads
+        run: claude plugin validate .
+      - name: The hive counts right
+        run: claude plugin test .
+      - name: The six games still play
+        run: |
+          (cd arcade && node check.mjs)
+          node tests/arcade-rules.mjs
+      - name: The installer finds all seven skills
+        run: npx --yes skills@latest add . --list | tee /dev/stderr | grep -q "Found 7 skills"

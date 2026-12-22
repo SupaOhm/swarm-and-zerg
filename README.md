@@ -2,39 +2,51 @@
 
 **SWARM IT. ZERG IT. RUN THE TESTS.**
 
-Seven xQc-inspired skills for coding agents. **Swarm** splits the work. **Zerg** sends in a second wave. When chat wants results, ask the agent to **prove it**.
+![Pixel bees fly around a Claude Code session, one for each running agent. As each agent finishes a game, its arcade machine switches on.](assets/bees.gif)
+
+Say “swarm it” and your coding agent splits the job across real subagents. In Claude Code, each one is a bee that flies around your terminal until its work lands. “Zerg it” sends more of them, then a fresh second wave that tries to break what the first one built.
 
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-SKILL.md-5865F2)](https://agentskills.io/specification)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/SupaOhm/swarm-and-zerg)](https://github.com/SupaOhm/swarm-and-zerg/stargazers)
 
-[Install](#install) · [Try it](#try-it) · [All seven skills](#the-skill-roster) · [Any agent](#use-it-with-any-agent)
+[Install](#install) · [Try it](#try-it) · [The bees](#the-bees) · [Is it faster?](#is-it-faster) · [All seven skills](#the-skill-roster) · [Any agent](#use-it-with-any-agent)
 
 ## Install
 
-With Node.js installed, run this in the project where you want to use the skills:
+**Claude Code**, skills and bees. Paste this into a session:
+
+```text
+/plugin install swarm-and-zerg --marketplace SupaOhm/swarm-and-zerg
+```
+
+**Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and [others](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)**, skills without the bees. Run this in your project:
 
 ```sh
 npx skills add SupaOhm/swarm-and-zerg
 ```
 
-Choose the skills you want, then select your agent in the installer. Start a new session in that project. The [skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) supports agents including Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and OpenCode.
+Then start a new session. In Claude Code, pick one of the two, or every skill shows up twice.
 
 <details>
-<summary>Install one skill, target one agent, or install globally</summary>
+<summary>Older Claude Code, one skill only, one agent only, or all your projects</summary>
 
 ```sh
+# Claude Code before 2.1.275, in two steps inside a session:
+#   /plugin marketplace add SupaOhm/swarm-and-zerg
+#   /plugin install swarm-and-zerg@swarm-and-zerg
+
 # Zerg only
 npx skills add SupaOhm/swarm-and-zerg --skill zerg
 
-# All skills, Cursor only
-npx skills add SupaOhm/swarm-and-zerg -a cursor
+# All seven skills, Cursor only
+npx skills add SupaOhm/swarm-and-zerg --skill '*' -a cursor
 
-# Install for all your projects
+# For all your projects
 npx skills add SupaOhm/swarm-and-zerg -g
 ```
 
-Run `npx skills list` to check a project install or `npx skills list -g` for a global install. [CLI reference](https://www.skills.sh/docs/cli)
+The skills CLI needs Node.js 22.20 or later. `npx skills list` shows what is installed, and `npx skills list -g` shows the global ones. [CLI reference](https://www.skills.sh/docs/cli)
 
 </details>
 
@@ -46,7 +58,7 @@ Paste one of these into your agent chat while it has your project open.
 
 > **Zerg it.** Add CSV export. Use at most four agents at once. After the changes land, have a fresh reviewer check quoted fields and existing CLI behavior.
 
-You can also call the skill by name, for example `/swarm` in Claude Code or `$zerg` in Codex.
+You can also call a skill by name: `/swarm` in Claude Code, `$zerg` in Codex.
 
 | Say this | What happens |
 | --- | --- |
@@ -54,6 +66,62 @@ You can also call the skill by name, for example `/swarm` in Claude Code or `$ze
 | **Zerg it** | Broaden the work and add a verification wave. You can say it mid-swarm. |
 | **Swarm it less** | Lower concurrency before launching another worker. |
 | **Stop the swarm** | Stop launching work, cancel active jobs where supported, and report partial changes. |
+
+## The bees
+
+One bee for each agent that is really running, towing the name of its job. Yellow for a swarm, purple with red eyes for a zerg. When an agent finishes, its bee leaves. If an agent dies, the count says so.
+
+A line above your prompt keeps score. When the last bee is home, press **Copy receipt** there, or type `/hive`. The receipt holds counts, the time and the test result, and no task names or code. A copied one ends with this repo's install line.
+
+| Command | What it does |
+| --- | --- |
+| `/hive` | Show the last receipt. |
+| `/hive quiet` | Keep the bees out of the way, in a few lines above the prompt. |
+| `/hive loud` | Let them out again. |
+
+Bees fly in the terminal's fullscreen view, on Claude Code 2.1.340 or later. `/tui` switches to it. Anywhere else, or with reduced motion on, each bee gets a lane above the prompt instead. This has been tried in a Linux terminal only, so if it looks wrong in yours, [open an issue](https://github.com/SupaOhm/swarm-and-zerg/issues/new) with a screenshot.
+
+**What the plugin runs.** It listens for Claude Code's own agent events, looks for “swarm” or “zerg” in your prompt to pick a color, and reads the main agent's shell commands to spot a test run. It saves one setting between sessions, whether the bees are quiet. It makes no network requests, runs no commands, and collects nothing.
+
+## Six games, one prompt
+
+The demo is in [`arcade/`](arcade): a page of six empty arcade machines, and a README that says what each game should be. The whole prompt was “zerg it. build the six games in the README.”
+
+Ninety seconds later all six games were in. Then three fresh agents went over them, two against the rules and one playing every game in a browser. They found four bugs that the project's own check had passed. This is how the agent signed off:
+
+```text
+🐝 ZERG RECEIPT
+wave 1  🟨🟩🟨🟩🟨🟨
+wave 2  🟩🟩🟩
+9 bees, 4 bugs caught by wave 2, node check.mjs passed 6/6
+```
+
+One square for each agent. Green landed, and yellow landed after a fix. The games are in the repo exactly as the agents left them:
+
+```sh
+cd arcade
+python3 -m http.server   # then open http://localhost:8000
+```
+
+To watch your own swarm do it, delete `games/*.js` and say the same words.
+
+## Is it faster?
+
+Sometimes. This is one run each of that same job, on the same model, so read it as an example and not as a benchmark:
+
+| | Time | Agents started | Cost at API prices |
+| --- | --- | --- | --- |
+| No skill, one agent | 4:26 | 0 | about $0.45 |
+| “Swarm it” | 2:46 | 3 | about $0.95 |
+| “Zerg it” | 8:38 | 9 | about $2.35 |
+
+All three ended with six working games. Each passed the project's check, and all 72 of [the checks the agents never saw](tests/arcade-rules.mjs). The swarm bought time, at twice the price.
+
+The zerg run had its games at 1:30 and spent the rest on wave two. What that bought was four drawing bugs that both sets of checks had let through, such as a screen that stayed red after the game was over. Three were seen or measured, and one was found by reading the code.
+
+![The same frame of one game, before and after wave two. Before, the screen stays red after game over. After, it is back to normal.](assets/wave-two.png)
+
+On a small job, skip it. For a few little bugs in one command-line tool, one agent took 20 and 51 seconds, and a swarm took 35 and 47 for about twice the price. Those two swarms used an earlier wording of the skill. When a job is that small, the skill has the agent say so: “Next time, solo is enough.”
 
 ## The skill roster
 
@@ -69,7 +137,7 @@ You can also call the skill by name, for example `/swarm` in Claude Code or `$ze
 
 The main agent owns integration. User limits and available worker slots cap concurrency. For a useful swarm, give the agent a concrete task and say what has to pass. If your session has no subagent tools, the agent works through the task directly and reports that it ran solo.
 
-> **The swarm cooked.** In a live Codex test, two workers fixed separate files. Two fresh reviewers then passed 24 assertions against the combined changes. The original suite passed too.
+Agents cost tokens. A swarm uses more of your plan than one agent does, so mind your limits.
 
 ## Use it with any agent
 
@@ -80,6 +148,8 @@ The main agent owns integration. User limits and available worker slots cap conc
 ## Where the meme came from
 
 xQc used “swarm it” to tell his coding agent to split tasks across subagents. He called zerging “swarming times ten.” Here, that extra effort goes into checking the work from another angle. [Watch the original clip at 35:34](https://www.youtube.com/watch?v=9Ua34HrWjXc&t=2134s)
+
+This is a fan project. It is not made or endorsed by xQc, Anthropic, or Blizzard.
 
 If your swarm cooked, [star the repo](https://github.com/SupaOhm/swarm-and-zerg) or [share what it built](https://github.com/SupaOhm/swarm-and-zerg/issues/new). Include the prompt, the agent you used, and what passed.
 
