@@ -139,7 +139,12 @@ const PREFIX =
   /^(?:\w+=\S*|time|env|npx|bunx|timeout \S+|(?:uv|poetry|pipenv|bundle) (?:run|exec)|(?:pnpm|yarn) exec|python[\d.]*(?: -[A-Z]\w*)* -m) +/
 
 const RUNNER =
-  /^(?:\S*\/)?(pytest|unittest|jest|vitest|mocha|playwright test|rspec|phpunit|tox|nox|ctest|(?:npm|pnpm|yarn|bun)(?: run)? test|node --test|deno test|go test|cargo (?:test|nextest)|dotnet test|mix test|swift test|(?:mvn|gradle|gradlew|make) (?:test|check))(?![\w./-])/
+  /^(?:\S*\/)?(pytest|unittest|jest|vitest|mocha|playwright test|rspec|phpunit|tox|nox|ctest|(?:npm|pnpm|yarn|bun)(?: run)? test|(?:npm|pnpm|yarn|bun) run (?:check|verify)|node --test|deno test|go test|cargo (?:test|nextest)|dotnet test|mix test|swift test|(?:mvn|gradle|gradlew|make) (?:test|check))(?![\w./-])/
+
+// A script that can only be a check, such as `node check.mjs`. Any other file
+// name could say what the work is, so it counts as no test run at all.
+const SCRIPT =
+  /^(?:(?:node|bun|deno run|python[\d.]*|ruby|php|bash|sh)(?: -\S+)* +)?(?:\S*\/)?((?:run[-_]?)?(?:all[-_]?)?(?:tests?|checks?|verify)\.\w+)(?!\S)/
 
 function runnerOf(command: string): string | null {
   let rest = command.trim().replace(/\s+/g, ' ')
@@ -148,7 +153,7 @@ function runnerOf(command: string): string | null {
     rest = rest.replace(PREFIX, '')
   }
 
-  return RUNNER.exec(rest)?.[1] ?? null
+  return (RUNNER.exec(rest) ?? SCRIPT.exec(rest))?.[1] ?? null
 }
 
 export type TestRun = {
@@ -210,7 +215,7 @@ const SQUARES: Record<BeeState, string> = {
 }
 
 /**
- * The text a person can paste anywhere. Counts and the test runner's name
+ * The text a person can paste anywhere. Counts and the test command's name
  * only: no task names, paths or code, since those can be private.
  */
 export function receipt(hive: Hive): string {

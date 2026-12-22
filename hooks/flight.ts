@@ -45,6 +45,7 @@ export function spotOf(
   frame: number,
   columns: number,
   rows: number,
+  pace = 1,
 ): Spot | null {
   const age = frame - bee.hatchedAt
   const gone = bee.goneAt === null ? 0 : frame - bee.goneAt
@@ -56,8 +57,8 @@ export function spotOf(
   const width = Math.max(0, columns - BEE_COLUMNS)
   const height = Math.max(0, rows - BEE_ROWS)
   // Rates that share no short period, so bees never fall into step.
-  const across = 0.021 + 0.006 * ((bee.seed * 0.618) % 1)
-  const down = 0.031 + 0.011 * ((bee.seed * 0.414) % 1)
+  const across = pace * (0.021 + 0.006 * ((bee.seed * 0.618) % 1))
+  const down = pace * (0.031 + 0.011 * ((bee.seed * 0.414) % 1))
   const turn = age * across + bee.seed * 2.4
   const out = ease(Math.min(1, age / HATCH))
   // It comes up from the prompt and, when its job is done, goes off the top.

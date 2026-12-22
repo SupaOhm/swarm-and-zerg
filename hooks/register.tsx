@@ -51,6 +51,8 @@ export const register: Register = on => {
   let isAwake = false
   // The person has moved on, so the next bee starts a new receipt.
   let isOver = false
+  // Older versions, the main screen and reduced motion have no layer to fly in.
+  let hasLayer = false
 
   on('session.start', async ($, e, next) => {
     const started = await next(e)
@@ -170,6 +172,7 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Underlay' }, async ($, e, next) => {
+    hasLayer = true
     const value = await read($, hive)
     const isStill = !value.isShown || (await read($, isQuiet))
 
@@ -213,12 +216,10 @@ export const register: Register = on => {
     const lanes: LanesProps = { mode: value.mode, rows: view.rows }
     // Where bees fly over the whole window, one line says the rest.
     const hasSky =
-      e.surface === 'terminal' &&
-      e.viewport?.isFullscreen === true &&
-      !(await read($, isQuiet))
+      hasLayer && e.viewport?.isFullscreen === true && !(await read($, isQuiet))
     let rows
 
-    if (hasSky || view.rows.length === 0) {
+    if (view.rows.length === 0 || (e.surface === 'terminal' && hasSky)) {
       rows = null
     } else if (e.surface === 'terminal' || e.surface === 'desktop') {
       const { Client } = $.ui.resolve(e)

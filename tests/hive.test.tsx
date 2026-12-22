@@ -83,6 +83,16 @@ describe('test runs', () => {
     expect(says('set -o pipefail; pytest -q | tail -5', false)).toBe('pytest passed')
   })
 
+  test('a script that can only be a check counts too', async () => {
+    expect(says('node check.mjs', false)).toBe('check.mjs passed')
+    expect(says('cd app && timeout 60 node ./check.mjs', true)).toBe('check.mjs failed')
+    expect(says('bash scripts/run-tests.sh --fast', false)).toBe('run-tests.sh passed')
+    expect(says('python3 -I tests.py', false)).toBe('tests.py passed')
+    expect(says('npm run check', false)).toBe('npm run check passed')
+    // This name says what the work is, and a receipt is for pasting anywhere.
+    expect(testRun('node check-acme-merger.mjs')).toBe(null)
+  })
+
   test('naming a runner is not running it', async () => {
     for (const command of [
       'cat pytest.ini',
@@ -91,6 +101,9 @@ describe('test runs', () => {
       'git commit -m "run pytest"',
       "python3 - <<'EOF'\npytest\nEOF",
       'npm run build',
+      'cat check.mjs',
+      'git diff run-tests.sh',
+      'node build.mjs',
     ]) {
       expect(testRun(command)).toBe(null)
     }
@@ -371,6 +384,32 @@ test('a swarm, start to finish, on every surface', async ($, on) => {
   await $.agent.spawn(spawnOf('something else'))
   expect(await band('terminal')).toContain('SWARMING')
   expect(await band('terminal')).toContain('1 cooking,')
+})
+
+test('lanes stand in for the sky until there is one', async ($, on) => {
+  mock.clock(on)
+  on('agent.spawn', () => ({ model: 'm', agentId: 'bee-1' }))
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+
+    return <Text>nothing</Text>
+  })
+  const viewport = { columns: 100, rows: 30, isFullscreen: true } as const
+  const hasLanes = async () => {
+    const ui = await $.ui.mount({ ...BAND, surface: 'terminal', viewport } as never)
+    const lanes = await ui.find({ key: 'lanes' })
+    await ui.unmount()
+
+    return lanes !== undefined
+  }
+
+  await $.agent.spawn(spawnOf('fix dates'))
+  // A version, or a person who wants less motion, with no layer to fly in.
+  expect(await hasLanes()).toBe(true)
+
+  const sky = await $.ui.mount(SKY)
+  expect(await hasLanes()).toBe(false)
+  await sky.unmount()
 })
 
 test('a refused spawn hatches no bee', async ($, on) => {

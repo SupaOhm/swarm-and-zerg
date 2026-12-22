@@ -9,6 +9,7 @@ import { banner, crewed, spotOf } from './flight'
 import { BEE_COLUMNS, BEE_ROWS, bee } from './sprite'
 
 const BEAT_MS = 100
+const PACE = { swarm: 1, zerg: 1.6 } as const
 
 export type SkyProps = { mode: Hive['mode']; jobs: Job[] }
 
@@ -35,7 +36,7 @@ const Bees: ClientModule<JsonValue, Sky> = (props, surface) => {
   return (
     <Box width={columns} height={rows}>
       {sky.flyers.map(one => {
-        const spot = spotOf(one, sky.frame, columns, rows)
+        const spot = spotOf(one, sky.frame, columns, rows, PACE[mode])
 
         if (spot === null || spot.y < 0) {
           return null
