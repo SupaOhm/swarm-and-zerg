@@ -60,7 +60,7 @@ function machine(name) {
   import(`./games/${name}.js`).then(
     module => {
       self.module = module
-      self.label(module.title, module.hint)
+      self.label(module.title, offer(module.hint))
       if (self.isOn) self.start()
     },
     () => {},
@@ -68,6 +68,9 @@ function machine(name) {
 
   return self
 }
+
+/** What a machine says while nobody plays it. */
+const offer = hint => (isTouch ? 'tap to play' : hint)
 
 /** The controls, once somebody is playing. Without keys, you press where you want to go. */
 function howTo(hint) {
@@ -90,7 +93,7 @@ function take(one) {
 
 function leave() {
   if (playing !== null) {
-    playing.label(playing.module.title, playing.module.hint)
+    playing.label(playing.module.title, offer(playing.module.hint))
     playing.element.classList.remove('is-playing')
     playing = null
   }

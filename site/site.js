@@ -5,7 +5,6 @@ import { machines } from '../arcade/arcade.js'
 const $ = selector => document.querySelector(selector)
 const say = $('#say')
 const hive = $('#hive')
-const root = document.documentElement
 const between = (low, high) => low + Math.random() * (high - low)
 
 const JOBS = [
@@ -396,19 +395,36 @@ for (const canvas of document.querySelectorAll('[data-sprite]')) {
   pictures[canvas.dataset.sprite](ctx, 40)
 }
 
+/** Say something on a button for a moment, then what it said before. */
+function flash(button, text) {
+  button.dataset.says ??= button.textContent
+  button.textContent = text
+  setTimeout(() => { button.textContent = button.dataset.says }, 1800)
+}
+
 for (const button of document.querySelectorAll('[data-copy]')) {
   button.addEventListener('click', async () => {
     const code = button.previousElementSibling
 
     try {
       await navigator.clipboard.writeText(code.textContent.trim())
-      button.textContent = 'Copied'
+      flash(button, 'Copied')
+      wave(button)
     } catch {
       getSelection().selectAllChildren(code)
-      button.textContent = 'Selected'
+      flash(button, 'Selected')
     }
+  })
+}
 
-    setTimeout(() => { button.textContent = 'Copy' }, 1800)
+/** One bee leaves for your terminal. */
+function wave(button) {
+  if (isQuiet) return
+  const box = button.getBoundingClientRect()
+  const now = performance.now() / 1000
+  hatch({
+    x: box.right - 20, y: box.top - 10, vx: 160, vy: -340, size: 80, isZerg: false,
+    job: 'see you there', turnAt: now + 0.8, leavesAt: now + 2.6, run: 'copy',
   })
 }
 
@@ -416,7 +432,14 @@ const share = $('#send')
 
 if (navigator.share !== undefined && matchMedia('(pointer: coarse)').matches) {
   share.hidden = false
-  share.addEventListener('click', () => {
-    navigator.share({ title: 'swarm it.', url: root.querySelector('link[rel=canonical]').href }).catch(() => {})
+  share.addEventListener('click', async () => {
+    const url = $('link[rel=canonical]').href
+
+    try {
+      await navigator.share({ title: 'swarm it.', url })
+    } catch (error) {
+      if (error.name === 'AbortError') return
+      await navigator.clipboard.writeText(url).then(() => flash(share, 'Link copied'), () => flash(share, url.slice(8)))
+    }
   })
 }
