@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Swarm it: every Claude Code agent becomes a bee</title>
+    <meta
+      name="description"
+      content="Say “swarm it” to Claude Code and every agent it starts becomes a bee that flies around your terminal until its job is done. Free, open source and fan-made."
+    />
+    <meta name="theme-color" content="#ffc62e" />
+    <link rel="canonical" href="https://supaohm.github.io/swarm-and-zerg/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://supaohm.github.io/swarm-and-zerg/" />
+    <meta property="og:title" content="swarm it." />
+    <meta
+      property="og:description"
+      content="Every agent Claude Code starts becomes a bee flying around your terminal. Free and fan-made."
+    />
+    <meta property="og:image" content="https://supaohm.github.io/swarm-and-zerg/site/social.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="The words “swarm it.” on yellow honeycomb, with pixel bees around them." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="site/icon.png" />
+    <link rel="apple-touch-icon" href="site/icon.png" />
+    <link rel="preload" href="site/fonts/inter-black.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="site/site.css" />
+    <script type="module" src="site/site.js"></script>
+  </head>
+  <body>
+    <canvas id="sky" aria-hidden="true"></canvas>
+
+    <header class="honey">
+      <nav>
+        <a class="brand" href="./"><img src="site/icon.png" width="34" height="34" alt="" />Swarm and Zerg</a>
+        <a href="#games">Games</a>
+        <a href="#receipts">Receipts</a>
+        <a class="chip" href="https://github.com/SupaOhm/swarm-and-zerg">GitHub</a>
+      </nav>
+
+      <div class="hero">
+        <div class="say">
+          <h1><button id="say" type="button">swarm it.</button></h1>
+          <p id="hive" class="hive">Go on, press it.</p>
+          <p class="lead">
+            Say it to Claude Code and every agent it starts becomes a bee, flying around your terminal
+            until its job is done.
+          </p>
+        </div>
+
+        <figure class="run">
+          <picture>
+            <source id="still" media="(prefers-reduced-motion: reduce)" srcset="site/run.png" />
+            <img
+              src="site/run.webp"
+              width="960"
+              height="1216"
+              alt="A Claude Code session building six games. Six purple pixel bees fly behind the text, each towing the name of its agent’s job. As each agent finishes, its bee leaves and the count of landed agents goes up."
+            />
+          </picture>
+          <figcaption>
+            <span class="chip hot">real run, 5x speed</span>
+            <button id="quiet" class="chip" type="button">/hive quiet</button>
+          </figcaption>
+        </figure>
+
+        <div class="get">
+          <button id="send" class="big" type="button" hidden>Send it to your computer</button>
+          <p>Paste this into Claude Code:</p>
+          <div class="command">
+            <code>/plugin install swarm-and-zerg <span>--marketplace</span> <span>SupaOhm/swarm-and-zerg</span></code>
+            <button type="button" data-copy>Copy</button>
+          </div>
+          <p class="fine">
+            Free, open source and fan-made. <a href="#install">On Codex, Cursor or Gemini?</a>
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="games" class="honey">
+        <h2>Six games. One prompt.</h2>
+        <p>
+          The whole prompt was “zerg it. build the six games in the README.” Six agents took a game
+          each, and all six were in ninety seconds later. These are the games as the agents left them.
+          Pick one and play.
+        </p>
+        <div id="arcade" data-wait></div>
+        <noscript><p>The games need JavaScript, and it is off in this browser.</p></noscript>
+      </section>
+
+      <section id="receipts" class="honey">
+        <h2>Is it faster? Sometimes.</h2>
+        <p>
+          The same six games, built three ways, one run each on the same model. The longer it took, the
+          longer the receipt.
+        </p>
+        <div class="receipts">
+          <div class="slip" style="--seconds: 266">
+            <h3>one agent</h3>
+            <dl>
+              <div><dt>games</dt><dd>6</dd></div>
+            </dl>
+            <dl>
+              <div><dt>bees</dt><dd>0</dd></div>
+              <div><dt>cost</dt><dd>$0.45</dd></div>
+              <div class="total"><dt>time</dt><dd>4:26</dd></div>
+            </dl>
+          </div>
+          <div class="slip" style="--seconds: 166">
+            <h3>swarm it</h3>
+            <dl>
+              <div><dt>games</dt><dd>6</dd></div>
+            </dl>
+            <dl>
+              <div><dt>bees</dt><dd>3</dd></div>
+              <div><dt>cost</dt><dd>$0.95</dd></div>
+              <div class="total"><dt>time</dt><dd>2:46</dd></div>
+            </dl>
+          </div>
+          <div class="slip" style="--seconds: 518">
+            <div class="until" style="--at: 90">
+              <h3>zerg it</h3>
+              <dl>
+                <div><dt>games</dt><dd>6</dd></div>
+              </dl>
+            </div>
+            <p class="cut">built <span>1:30</span></p>
+            <dl>
+              <div><dt>testers</dt><dd>3</dd></div>
+              <div><dt>bugs</dt><dd>4</dd></div>
+            </dl>
+            <ul>
+              <li>stuck red screen</li>
+              <li>stuck pink band</li>
+              <li>counter off the court</li>
+              <li>sign that can freeze</li>
+            </ul>
+            <dl>
+              <div><dt>bees</dt><dd>9</dd></div>
+              <div><dt>cost</dt><dd>$2.35</dd></div>
+              <div class="total"><dt>time</dt><dd>8:38</dd></div>
+            </dl>
+          </div>
+        </div>
+        <p class="fine">
+          Costs are estimates at API prices. One run each is an example, not a benchmark. On a small job,
+          one agent was about as fast for half the price, and the skill has your agent say so: “Next time,
+          solo is enough.”
+          <a href="https://github.com/SupaOhm/swarm-and-zerg#is-it-faster">All the numbers</a>
+        </p>
+      </section>
+
+      <section id="wave-two" class="night" data-dark>
+        <div class="split">
+          <div>
+            <h2>Every check passed. <em>A fresh bee still found this.</em></h2>
+            <p>
+              “Zerg it” sends a second wave: new agents who try to break what the first ones built. In that
+              run they found four bugs the tests had let through: a screen that stayed red after the game
+              was over, a band that stayed pink, a counter off the court, and a sign that could freeze.
+            </p>
+          </div>
+          <div class="pair">
+            <figure>
+              <img src="site/before.png" width="800" height="600" loading="lazy" alt="Honey Drop after game over, with the whole screen still tinted red." />
+              <figcaption>before</figcaption>
+            </figure>
+            <figure>
+              <img src="site/after.png" width="800" height="600" loading="lazy" alt="The same moment after the fix, with the screen back to its normal colour." />
+              <figcaption>after wave two</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="skills" class="grape" data-dark>
+        <h2>What you can say</h2>
+        <ul class="lines">
+          <li>
+            <canvas data-sprite="bee"></canvas>
+            <h3><a href="https://github.com/SupaOhm/swarm-and-zerg/blob/main/skills/swarm/SKILL.md">“Swarm it.”</a></h3>
+            <p>Splits the job across agents, up to three at once, then checks it all as one piece.</p>
+          </li>
+          <li>
+            <canvas data-sprite="zerg"></canvas>
+            <h3><a href="https://github.com/SupaOhm/swarm-and-zerg/blob/main/skills/zerg/SKILL.md">“Zerg it.”</a></h3>
+            <p>Up to six at once, then a fresh wave that tries to break what they built.</p>
+          </li>
+          <li>
+            <canvas data-sprite="flower"></canvas>
+            <h3><a href="https://github.com/SupaOhm/swarm-and-zerg/blob/main/skills/where-are-the-bees/SKILL.md">“Where are the bees?”</a></h3>
+            <p>What has landed, what is still flying, and what really changed.</p>
+          </li>
+          <li>
+            <canvas data-sprite="swatter"></canvas>
+            <h3><a href="https://github.com/SupaOhm/swarm-and-zerg/blob/main/skills/youre-fired/SKILL.md">“You’re fired.”</a></h3>
+            <p>A stuck job goes to a fresh agent, with everything the last one tried.</p>
+          </li>
+          <li>
+            <canvas data-sprite="jar"></canvas>
+            <h3><a href="https://github.com/SupaOhm/swarm-and-zerg/blob/main/skills/prove-it/SKILL.md">“Prove it.”</a></h3>
+            <p>A real test, what it printed, and a verdict.</p>
+          </li>
+          <li>
+            <canvas data-sprite="ghost"></canvas>
+            <h3><a href="https://github.com/SupaOhm/swarm-and-zerg/blob/main/skills/hallucinate/SKILL.md">“Hallucinate.”</a></h3>
+            <p>Three weird ideas, and the smallest demo that could prove one is fun.</p>
+          </li>
+          <li>
+            <canvas data-sprite="bug"></canvas>
+            <h3><a href="https://github.com/SupaOhm/swarm-and-zerg/blob/main/skills/rageprompt/SKILL.md">“Rageprompt.”</a></h3>
+            <p>Your rambling dictation becomes a clear brief.</p>
+          </li>
+          <li>
+            <canvas data-sprite="drop"></canvas>
+            <h3>“Swarm it less.”</h3>
+            <p>Fewer at once. “Stop the swarm” works too.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="install" class="honey">
+        <h2>Let the bees in</h2>
+        <div class="ways">
+          <div>
+            <h3>Claude Code</h3>
+            <p>All seven skills, and the bees. Paste this into a session, then start a new one.</p>
+            <div class="command">
+              <code>/plugin install swarm-and-zerg <span>--marketplace</span> <span>SupaOhm/swarm-and-zerg</span></code>
+              <button type="button" data-copy>Copy</button>
+            </div>
+          </div>
+          <div>
+            <h3>Codex, Cursor, Gemini CLI, Copilot and more</h3>
+            <p>All seven skills, without the bees. Run this in your project, then start a new session.</p>
+            <div class="command">
+              <code>npx skills add <span>SupaOhm/swarm-and-zerg</span></code>
+              <button type="button" data-copy>Copy</button>
+            </div>
+          </div>
+        </div>
+        <ul class="facts">
+          <li>
+            Bees fly on Claude Code 2.1.340 or later, in its fullscreen view. If yours don’t, type
+            <code>/tui</code>.
+          </li>
+          <li>
+            It has only been tried in a Linux terminal. If yours looks wrong,
+            <a href="https://github.com/SupaOhm/swarm-and-zerg/issues/new">send a screenshot</a>.
+          </li>
+          <li>The plugin makes no network requests and collects nothing. This page has no trackers.</li>
+          <li>Agents cost tokens. A swarm uses more of your plan than one agent does.</li>
+        </ul>
+        <p>
+          If your swarm cooked, <a href="https://github.com/SupaOhm/swarm-and-zerg">star the repo</a> or
+          <a href="https://github.com/SupaOhm/swarm-and-zerg/issues/new">share what it built</a>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="night" data-dark>
+      <p>
+        xQc used “swarm it” to tell his coding agent to split work across subagents, and called zerging
+        “swarming times ten.”
+        <a href="https://www.youtube.com/watch?v=9Ua34HrWjXc&amp;t=2134s">Watch the clip</a>
+      </p>
+      <p>This is a fan project. It is not made or endorsed by xQc, Anthropic or Blizzard.</p>
+      <p class="links">
+        <a href="https://github.com/SupaOhm/swarm-and-zerg">GitHub</a>
+        <a href="https://github.com/SupaOhm/swarm-and-zerg/issues">Issues</a>
+        <a href="https://github.com/SupaOhm/swarm-and-zerg/blob/main/LICENSE">MIT license</a>
+        <a href="arcade/">Just the arcade</a>
+      </p>
+    </footer>
+  </body>
+</html>

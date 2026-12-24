@@ -130,6 +130,28 @@ function sprite(ctx, rows, palette, x, y, width, isFlipped = false) {
 export function clear(ctx, width, height, tint = colors.night) {
   ctx.fillStyle = tint
   ctx.fillRect(0, 0, width, height)
+  if (typeof document === 'undefined') return comb(ctx, width, height)
+
+  // A honeycomb is a lot of lines, so each size of it is drawn once and kept.
+  const scale = ctx.getTransform().a
+  const key = `${width} ${height} ${scale}`
+
+  if (!combs.has(key)) {
+    const canvas = document.createElement('canvas')
+    canvas.width = width * scale
+    canvas.height = height * scale
+    const own = canvas.getContext('2d')
+    own.scale(scale, scale)
+    comb(own, width, height)
+    combs.set(key, canvas)
+  }
+
+  ctx.drawImage(combs.get(key), 0, 0, width, height)
+}
+
+const combs = new Map()
+
+function comb(ctx, width, height) {
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)'
   ctx.lineWidth = 1
 

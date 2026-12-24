@@ -29,6 +29,8 @@ jobs:
         run: |
           (cd arcade && node check.mjs)
           node tests/arcade-rules.mjs
+      - name: The landing page agrees with the README
+        run: node tests/site.mjs
       - name: The installer finds all seven skills
         run: |
           npx --yes skills@latest add . --list | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | tee "$RUNNER_TEMP/found.txt"

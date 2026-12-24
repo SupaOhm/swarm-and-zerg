@@ -1,0 +1,882 @@
+@font-face {
+  font-family: 'Inter Display';
+  src: url('fonts/inter-black.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/inter-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/inter-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('fonts/mono-bold.woff2') format('woff2');
+  font-weight: 700 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --honey: #ffc62e;
+  --ink: #14101f;
+  --night: #0d0b14;
+  --grape: #7a22d6;
+  --zerg: #b067ff;
+  --paper: #faf6ec;
+  --shade: rgba(20, 16, 31, 0.92);
+  --display: 'Inter Display', 'Inter Tight', 'Arial Black', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  background: var(--honey)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 288'%3E%3Cg fill='none' stroke='%2314101f' stroke-opacity='.1' stroke-width='7'%3E%3Cpath id='h' d='M79.7 46 0 92l-79.7-46v-92L0-92l79.7 46z'/%3E%3Cuse href='%23h' x='168'/%3E%3Cuse href='%23h' x='84' y='144'/%3E%3Cuse href='%23h' y='288'/%3E%3Cuse href='%23h' x='168' y='288'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / 105px 180px;
+  color: var(--ink);
+  font: 500 17px/1.55 'Inter', system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+
+/* The grounds are painted lowest, the bees fly over them, and the words are on top.
+   Honey is the page's own ground, so its honeycomb runs on from section to section. */
+.honey,
+.night,
+.grape {
+  position: relative;
+  padding: clamp(44px, 6vw, 84px) max(18px, calc((100% - 1160px) / 2), env(safe-area-inset-left));
+}
+
+.night::before,
+.grape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.night::before {
+  background: var(--night);
+}
+
+.grape::before {
+  background: var(--grape);
+}
+
+.night,
+.grape {
+  color: var(--paper);
+}
+
+#sky,
+#front {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+
+#sky {
+  z-index: -1;
+}
+
+#front {
+  z-index: 5;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+.lines h3 {
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(38px, 5.6vw, 68px);
+}
+
+h2 em {
+  display: block;
+  color: var(--honey);
+  font-style: normal;
+}
+
+h2 + p {
+  max-width: 62ch;
+  margin-top: 18px;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+code {
+  font-family: var(--mono);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid var(--grape);
+  outline-offset: 3px;
+}
+
+.grape :focus-visible,
+.night :focus-visible {
+  outline-color: var(--honey);
+}
+
+.fine {
+  font-size: 15px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--honey);
+  font: 700 14px/1 var(--mono);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.chip.hot {
+  background: var(--grape);
+  color: #fff;
+}
+
+/* ---- the top of the page */
+
+header.honey {
+  padding-top: 16px;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 8px 26px;
+  font-weight: 700;
+}
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+nav a:not(.chip):hover {
+  text-decoration: underline;
+}
+
+.brand {
+  gap: 10px;
+  margin-right: auto;
+}
+
+.brand img {
+  border-radius: 8px;
+}
+
+.hero {
+  display: grid;
+  grid-template: 'say run' auto 'get run' 1fr / minmax(0, 1fr) minmax(0, 500px);
+  gap: 30px clamp(36px, 6vw, 84px);
+  margin-top: clamp(20px, 3vw, 40px);
+}
+
+.say {
+  grid-area: say;
+  container-type: inline-size;
+  padding-top: clamp(0px, 3vw, 44px);
+}
+
+.run {
+  grid-area: run;
+}
+
+.get {
+  grid-area: get;
+}
+
+h1 {
+  font-size: 23.4cqi;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+  white-space: nowrap;
+}
+
+h1 button {
+  display: block;
+  margin: 0 0 0 -0.035em;
+  padding: 0 0.05em 0.06em 0;
+  border: 0;
+  background: none;
+  color: var(--grape);
+  letter-spacing: inherit;
+  line-height: inherit;
+  transition: transform 0.12s;
+  touch-action: manipulation;
+}
+
+h1 button:hover {
+  transform: rotate(-1.5deg) scale(1.02);
+}
+
+h1 button:active {
+  transform: scale(0.96);
+}
+
+.hive {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  align-items: center;
+  gap: 2px 10px;
+  min-height: 30px;
+  font: 700 15px/1.4 var(--mono);
+}
+
+.hive b {
+  color: var(--grape);
+}
+
+.hive span {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.hive i {
+  width: 9px;
+  height: 13px;
+  background: #fff3cf;
+}
+
+.hive i.is-home {
+  background: #1f9d57;
+}
+
+.lead {
+  max-width: 34ch;
+  margin-top: 14px;
+  font-size: clamp(19px, 1.9vw, 23px);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.run picture,
+.pair img,
+.cabinet {
+  display: block;
+  overflow: hidden;
+  border: 6px solid var(--ink);
+  border-radius: 18px;
+  background: var(--night);
+  box-shadow: 9px 9px 0 var(--shade);
+}
+
+.run picture {
+  border-width: 9px;
+  border-radius: 22px;
+}
+
+.run img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.get p + .command {
+  margin-top: 8px;
+}
+
+.get .fine {
+  margin-top: 16px;
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 18px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.command code {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.command span {
+  white-space: nowrap;
+}
+
+.command button,
+.big {
+  min-width: 84px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--honey);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.command button:hover {
+  background: #fff;
+}
+
+.big {
+  width: 100%;
+  min-height: 56px;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  background: var(--grape);
+  color: #fff;
+  font-size: 18px;
+}
+
+/* ---- the games */
+
+#games {
+  padding-top: clamp(28px, 4vw, 56px);
+}
+
+#arcade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 30px 32px;
+  margin-top: 34px;
+}
+
+.cabinet {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  color: var(--honey);
+  font: 700 16px/1 var(--mono);
+  text-align: left;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cabinet div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px 12px;
+}
+
+.cabinet canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y pinch-zoom;
+}
+
+.cabinet small {
+  display: block;
+  overflow: hidden;
+  padding: 11px 12px 9px;
+  color: #a9a3bd;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cabinet:hover,
+.cabinet:focus-visible {
+  border-color: var(--grape);
+}
+
+.cabinet.is-playing {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 860px);
+  border-color: var(--grape);
+}
+
+.is-playing canvas {
+  touch-action: none;
+}
+
+/* An iPhone reports a tap only on what it thinks can be tapped, and a tap
+   anywhere else is how you stop playing. */
+@media (pointer: coarse) {
+  body:has(.is-playing) {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* A bee has just landed in it. */
+.cabinet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cabinet.is-landed {
+  animation: pop 0.35s ease-out;
+}
+
+.cabinet.is-landed::after {
+  animation: flash 0.4s ease-out;
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes flash {
+  from {
+    opacity: 0.95;
+  }
+}
+
+/* ---- the receipts: a second is so many pixels of paper */
+
+.receipts {
+  --second: 1.2px;
+  --tooth: 9px;
+  --pad: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 260px));
+  justify-content: space-between;
+  align-items: start;
+  gap: 28px;
+  margin: 34px 0 28px;
+  padding: 0 clamp(8px, 4vw, 56px);
+  border-top: 14px solid var(--ink);
+  border-radius: 7px;
+  font: 700 16px/1.35 var(--mono);
+}
+
+.slip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--seconds) * var(--second));
+  padding: var(--pad) 16px calc(var(--tooth) + 12px);
+  background: var(--paper);
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
+}
+
+.slip h3 {
+  padding-bottom: 8px;
+  border-bottom: 2px dashed rgba(20, 16, 31, 0.35);
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.slip dl {
+  padding-top: 7px;
+}
+
+.slip dl:last-child {
+  margin-top: auto;
+}
+
+.slip dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+
+.slip dd {
+  margin-left: auto;
+}
+
+.slip .total {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 2px dashed rgba(20, 16, 31, 0.35);
+  font-size: 21px;
+}
+
+/* What was already done by then, and a line at that moment. */
+.slip .until {
+  height: calc(var(--at) * var(--second) - var(--pad));
+}
+
+.slip .cut {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -16px;
+  padding: 3px 16px;
+  background: var(--grape);
+  color: #fff;
+}
+
+.slip ul {
+  padding: 4px 0 0;
+  color: var(--grape);
+}
+
+.slip li {
+  padding: 3px 0 3px 18px;
+  text-indent: -18px;
+}
+
+.slip li::before {
+  content: '× ';
+}
+
+.receipts + .fine {
+  max-width: 78ch;
+}
+
+/* ---- wave two */
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: 32px clamp(28px, 5vw, 72px);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.pair img {
+  width: 100%;
+  height: auto;
+  border-color: #3a3050;
+  box-shadow: none;
+}
+
+.pair figcaption {
+  margin-top: 10px;
+  font: 700 15px/1.3 var(--mono);
+  color: var(--honey);
+}
+
+/* ---- seven things to say */
+
+.lines {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px clamp(28px, 5vw, 72px);
+  margin-top: 40px;
+}
+
+.lines li {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 4px 20px;
+}
+
+.lines canvas {
+  grid-row: span 2;
+  width: 76px;
+  height: 76px;
+}
+
+.lines h3 {
+  align-self: end;
+  font-size: clamp(25px, 2.9vw, 36px);
+}
+
+.lines a {
+  text-decoration: none;
+}
+
+.lines a:hover {
+  text-decoration: underline;
+}
+
+/* ---- the way in */
+
+.ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 32px;
+}
+
+.ways > div {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+}
+
+.ways h3 {
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.ways .command {
+  min-height: 78px;
+  margin-top: 6px;
+}
+
+.facts + p {
+  margin-top: 28px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
+  margin-top: 36px;
+  padding-top: 26px;
+  border-top: 3px solid var(--ink);
+}
+
+footer {
+  font-size: 16px;
+}
+
+footer p + p {
+  margin-top: 12px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template: 'say' 'run' 'get' / minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .say,
+  .get {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .run {
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  nav a:not(.brand, .chip) {
+    display: none;
+  }
+
+  #arcade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 18px;
+  }
+
+  .cabinet {
+    border-width: 4px;
+    border-radius: 13px;
+    box-shadow: 5px 5px 0 var(--shade);
+    font-size: 13px;
+  }
+
+  .cabinet div {
+    padding: 8px 8px 9px;
+  }
+
+  .cabinet small {
+    padding: 8px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+
+  .cabinet:not(.is-playing) small {
+    display: none;
+  }
+
+  .receipts {
+    --second: 1.05px;
+    --tooth: 6px;
+    --pad: 10px;
+    gap: 9px;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+
+  .slip {
+    padding: var(--pad) 9px calc(var(--tooth) + 7px);
+  }
+
+  .slip h3 {
+    padding-bottom: 5px;
+    font-size: 14px;
+  }
+
+  .slip dl {
+    padding-top: 5px;
+  }
+
+  .slip .total {
+    margin-top: 4px;
+    padding-top: 4px;
+    font-size: 15px;
+  }
+
+  .slip .cut {
+    margin: 0 -9px;
+    padding: 3px 9px;
+  }
+
+  .lines,
+  .ways,
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lines li {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 3px 16px;
+  }
+
+  .lines canvas {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+@media (max-width: 460px) {
+  .command {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+  }
+
+  /* Too narrow for the bugs' names, which are also in the text below. */
+  .slip ul {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .receipts {
+    gap: 6px;
+    padding: 0 3px;
+  }
+
+  .slip {
+    padding-inline: 7px;
+  }
+
+  .slip h3,
+  .slip .total {
+    font-size: 13px;
+  }
+
+  .slip dl div,
+  .slip .cut {
+    gap: 0 4px;
+  }
+
+  .slip .cut {
+    margin: 0 -7px;
+    padding: 3px 7px;
+  }
+}
+
+/* Buttons that would do nothing. */
+@media (scripting: none) {
+  .command button,
+  #quiet {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabinet.is-landed,
+  .cabinet.is-landed::after,
+  h1 button {
+    animation: none;
+    transition: none;
+  }
+}

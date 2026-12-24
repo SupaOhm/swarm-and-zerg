@@ -10,6 +10,12 @@ const KEYS = {
   a: 'left', d: 'right', w: 'up', s: 'down', ' ': 'action', Enter: 'action',
 }
 
+const arcade = document.querySelector('#arcade')
+// A page that says `data-wait` starts each machine itself.
+const isWaiting = arcade.hasAttribute('data-wait')
+const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches
+const isTouch = matchMedia('(pointer: coarse)').matches
+
 let playing = null
 let held = { ...IDLE }
 
@@ -17,30 +23,45 @@ let held = { ...IDLE }
 function machine(name) {
   const element = document.createElement('button')
   element.className = 'cabinet'
-  element.innerHTML = `<div><span></span><output>0</output></div><canvas></canvas><small></small>`
+  element.innerHTML = `
+    <div><span></span><b>0</b></div>
+    <canvas width="${WIDTH}" height="${HEIGHT}"></canvas>
+    <small></small>`
   const canvas = element.querySelector('canvas')
-  const scale = Math.min(3, Math.ceil(window.devicePixelRatio || 1) + 1)
-  canvas.width = WIDTH * scale
-  canvas.height = HEIGHT * scale
   const ctx = canvas.getContext('2d')
-  ctx.scale(scale, scale)
 
-  const self = { name, element, canvas, ctx, module: null, game: null, wait: 0 }
+  const self = {
+    name, element, canvas, ctx, module: null, game: null, wait: 0,
+    isOn: !isWaiting, isSeen: true, isStill, posed: undefined,
+  }
   self.label = (title, hint) => {
     element.querySelector('span').textContent = title
     element.querySelector('small').textContent = hint
   }
   self.label(name.replace('-', ' ').toUpperCase(), 'no game yet')
+  // As sharp as the screen can show it, and no sharper: six canvases are a lot for a phone.
+  new ResizeObserver(() => {
+    const scale = Math.min(3, Math.max(1, Math.ceil((canvas.clientWidth * window.devicePixelRatio) / WIDTH)))
+    if (canvas.width === WIDTH * scale) return
+    canvas.width = WIDTH * scale
+    canvas.height = HEIGHT * scale
+    ctx.scale(scale, scale)
+    tick(self, 0, 0)
+  }).observe(canvas)
   self.restart = () => {
     self.wait = 0
     self.game = self.module.create({ width: WIDTH, height: HEIGHT, random: Math.random })
+  }
+  self.start = () => {
+    self.isOn = true
+    if (self.module !== null && self.game === null) self.restart()
   }
   element.addEventListener('click', () => self.module && take(self))
   import(`./games/${name}.js`).then(
     module => {
       self.module = module
       self.label(module.title, module.hint)
-      self.restart()
+      if (self.isOn) self.start()
     },
     () => {},
   )
@@ -48,11 +69,19 @@ function machine(name) {
   return self
 }
 
+/** The controls, once somebody is playing. Without keys, you press where you want to go. */
+function howTo(hint) {
+  if (!isTouch) return `${hint}, Esc to stop`
+
+  return `${hint.includes('tap') ? 'tap' : 'press where you want to go'}, tap outside to stop`
+}
+
 function take(one) {
   if (playing !== one) {
-    playing?.element.classList.remove('is-playing')
+    leave()
     playing = one
     held = { ...IDLE }
+    one.label(one.module.title, howTo(one.module.hint))
     one.element.classList.add('is-playing')
     one.element.scrollIntoView({ block: 'center' })
     one.restart()
@@ -60,8 +89,20 @@ function take(one) {
 }
 
 function leave() {
-  playing?.element.classList.remove('is-playing')
-  playing = null
+  if (playing !== null) {
+    playing.label(playing.module.title, playing.module.hint)
+    playing.element.classList.remove('is-playing')
+    playing = null
+  }
+}
+
+/** One picture from the middle of a game, for somebody who wants nothing to move. */
+function pose(one) {
+  for (let i = 0; one.game !== null && i < 300; i += 1) {
+    one.game.update(1 / 60, one.game.autopilot())
+  }
+  tick(one, 0, 0)
+  one.posed = one.game
 }
 
 function tick(one, dt, time) {
@@ -81,7 +122,7 @@ function tick(one, dt, time) {
   }
 
   one.game.draw(one.ctx, art)
-  one.element.querySelector('output').textContent = one.game.score
+  one.element.querySelector('b').textContent = one.game.score
 
   if (one.game.isOver) {
     art.text(one.ctx, 'GAME OVER', WIDTH / 2, HEIGHT / 2 - 8, 26)
@@ -89,13 +130,21 @@ function tick(one, dt, time) {
   }
 }
 
-const machines = NAMES.map(machine)
-document.querySelector('#arcade').append(...machines.map(one => one.element))
+export const machines = NAMES.map(machine)
+arcade.append(...machines.map(one => one.element))
+
+// Nobody needs a machine to run while it is off the screen.
+const eye = new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    machines.find(one => one.element === target).isSeen = isIntersecting
+  }
+})
+for (const one of machines) eye.observe(one.element)
 
 addEventListener('keydown', event => {
   if (event.key === 'Escape') return leave()
   const key = KEYS[event.key]
-  if (playing === null || key === undefined) return
+  if (playing === null || !playing.isSeen || key === undefined) return
   event.preventDefault()
   if (key !== 'action' || !event.repeat) held[key] = true
 })
@@ -126,13 +175,21 @@ addEventListener('pointerdown', event => {
   if (playing !== null && playing.canvas.contains(event.target)) held.action = true
 })
 addEventListener('pointermove', event => event.buttons > 0 && steer(event))
-addEventListener('pointerup', () => Object.assign(held, { left: false, right: false, up: false, down: false }))
+addEventListener('click', event => {
+  if (playing !== null && !playing.element.contains(event.target)) leave()
+})
+for (const end of ['pointerup', 'pointercancel']) {
+  addEventListener(end, () => Object.assign(held, { left: false, right: false, up: false, down: false }))
+}
 
 let last = performance.now()
 requestAnimationFrame(function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000)
   last = now
-  for (const one of machines) tick(one, dt, now / 1000)
+  for (const one of machines) {
+    if (one.isSeen && (one === playing || !one.isStill)) tick(one, dt, now / 1000)
+    else if (one.isStill && one.posed !== one.game) pose(one)
+  }
   held.action = false
   requestAnimationFrame(frame)
 })
