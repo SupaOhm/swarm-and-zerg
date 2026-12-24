@@ -48,6 +48,10 @@ for (const [, time, bees, cost] of readme.matchAll(/^\|[^|]+\| (\d+:\d+) \| (\d+
     `no receipt with ${bees} bees, ${cost} and ${time}`,
   )
 }
+for (const link of all(readme, /\]\((https:\/\/supaohm\.github\.io[^)]*)\)/g)) {
+  const [address, id] = link.split('#')
+  check(address === HOME && (id === undefined || page.includes(`id="${id}"`)), `dead link in the README: ${link}`)
+}
 for (const skill of readdirSync(join(root, 'skills'))) {
   check(page.includes(`/skills/${skill}/SKILL.md`), `not on the page: ${skill}`)
 }

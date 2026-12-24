@@ -10,7 +10,7 @@ Say “swarm it” and your coding agent splits the job across real subagents. I
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/SupaOhm/swarm-and-zerg)](https://github.com/SupaOhm/swarm-and-zerg/stargazers)
 
-[Install](#install) · [Try it](#try-it) · [The bees](#the-bees) · [Is it faster?](#is-it-faster) · [All seven skills](#the-skill-roster) · [Any agent](#use-it-with-any-agent)
+[Website](https://supaohm.github.io/swarm-and-zerg/) · [Install](#install) · [Try it](#try-it) · [The bees](#the-bees) · [Is it faster?](#is-it-faster) · [All seven skills](#the-skill-roster) · [Any agent](#use-it-with-any-agent)
 
 ## Install
 
@@ -96,7 +96,9 @@ wave 2  🟩🟩🟩
 9 bees, 4 bugs caught by wave 2, node check.mjs passed 6/6
 ```
 
-One square for each agent. Green landed, and yellow landed after a fix. The games are in the repo exactly as the agents left them:
+One square for each agent. Green landed, and yellow landed after a fix.
+
+**[Play the six games in your browser.](https://supaohm.github.io/swarm-and-zerg/#games)** They are exactly as the agents left them. To run them yourself:
 
 ```sh
 cd arcade
