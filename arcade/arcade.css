@@ -56,7 +56,8 @@ main {
 .cabinet.is-playing {
   grid-column: 1 / -1;
   justify-self: center;
-  width: min(100%, 860px);
+  /* All of it on the screen at once, also in a short window. */
+  width: min(100%, 860px, (100vh - 130px) * 4 / 3);
   border-color: #ffc62e;
 }
 
