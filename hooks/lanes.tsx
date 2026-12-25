@@ -9,7 +9,10 @@ import { lane } from './view'
 
 const BEAT_MS = { swarm: 160, zerg: 80 } as const
 const TASK = 30
+const DEED = 24
 const TIME = 8
+/** The least a lane needs for a bee to have somewhere to go. */
+const LANE = 12
 
 export type LanesProps = { mode: Hive['mode']; rows: Row[] }
 
@@ -29,7 +32,10 @@ const Lanes: ClientModule<JsonValue, number> = (props, surface) => {
   }
 
   const frame = surface.isMotionReduced ? 0 : (surface.state ?? 0)
-  const width = Math.max(8, Math.min(40, surface.columns - TASK - TIME))
+  // What each bee is doing has a column of its own, where there is room for one.
+  const hasDeeds = surface.columns >= TASK + LANE + DEED + TIME
+  const room = surface.columns - TASK - TIME - (hasDeeds ? DEED : 0)
+  const width = Math.max(8, Math.min(40, room))
 
   return (
     <Box flexDirection="column">
@@ -49,6 +55,13 @@ const Lanes: ClientModule<JsonValue, number> = (props, surface) => {
                   : '💀'}
             </Text>
           </Box>
+          {hasDeeds && (
+            <Box width={DEED} flexShrink={0} paddingLeft={1}>
+              <Text wrap="truncate-end" dimColor>
+                {row.deed}
+              </Text>
+            </Box>
+          )}
           <Box width={TIME} flexShrink={0} justifyContent="flex-end">
             <Text dimColor>{row.time}</Text>
           </Box>
