@@ -75,6 +75,8 @@ One bee for each agent that is really running, towing the name of its job. Yello
 
 A line above your prompt keeps score. When the last bee is home, press **Copy receipt** there, or type `/hive`. The receipt holds counts, the time and the test result, and no task names or code. A copied one ends with this repo's install line.
 
+It says the tests passed when the main agent ran them after every bee was home, and their own exit code said so. If a bee was still out, you pressed Esc, or the command was a pipe like `pytest | tail`, it says “ran, result unclear.” A run that goes on in the background counts once it ends.
+
 | Command | What it does |
 | --- | --- |
 | `/hive` | Show the last receipt. |
@@ -85,7 +87,7 @@ Bees fly in the terminal's fullscreen view, on Claude Code 2.1.340 or later. `/t
 
 ### What the plugin can see
 
-It listens for Claude Code's own agent events, looks for “swarm” or “zerg” in your prompt to pick a color, and reads the main agent's shell commands to spot a test run. It saves one setting between sessions, whether the bees are quiet. It makes no network requests, runs no commands, and collects nothing.
+It listens for Claude Code's own agent events, looks for “swarm” or “zerg” in your prompt to pick a color, and reads the main agent's shell commands, and how each test run ended, for the receipt. It saves one setting between sessions, whether the bees are quiet. It makes no network requests, runs no commands, and collects nothing.
 
 You don't have to take that on trust. Run `claude plugin validate .` in a clone of this repo, and Claude Code lists every hook and call the plugin uses.
 

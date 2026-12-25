@@ -3,17 +3,20 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Hive } from '../types'
 import {
   EMPTY,
+  checkOf,
+  checked,
   ended,
   hatched,
   isBusy,
   isCooking,
+  isOpen,
+  modeOf,
   receipt,
+  settled,
   synced,
   testRun,
-  verdict,
 } from './hive'
 import type { LanesProps } from './lanes'
 import type { SkyProps } from './sky'
@@ -35,15 +38,12 @@ const ICONS = { cooking: '🐝', landed: '🍯', lost: '💀' } as const
 // A person's own words, as against a notice that a background agent is done.
 const PEOPLE = new Set(['composer', 'bridge', 'sdk', 'unclassified'])
 
-const modeOf = (text: string): Hive['mode'] | null =>
-  /\bzerg|times ten/i.test(text) ? 'zerg' : /\bswarm/i.test(text) ? 'swarm' : null
-
-/** Reads the engine's own agent list, and says whether any bee still cooks. */
+/** Reads the engine's own agent list, and says whether to look again. */
 async function look($: EngineInterface): Promise<boolean> {
   const seen = await $.agent.list()
   const now = await $.clock.now()
 
-  return isBusy(await update($, hive, was => synced(was, seen, now)))
+  return isOpen(await update($, hive, was => synced(was, seen, now)))
 }
 
 export const register: Register = on => {
@@ -74,23 +74,31 @@ export const register: Register = on => {
   })
 
   on('prompt.submit', async ($, e, next) => {
-    const isNewTurn = PEOPLE.has(e.origin.kind) && e.turnId === undefined
+    const value = await read($, hive)
 
-    if (isNewTurn && e.command?.name !== 'hive') {
-      const mode = modeOf(e.text)
-      const value = await read($, hive)
+    if (PEOPLE.has(e.origin.kind) && e.command?.name !== 'hive') {
+      // Typed over a turn or over working bees, it is more of the same job.
+      const isNewJob = e.turnId === undefined && !isBusy(value)
+      const said = modeOf(e.text, e.command?.name)
+      // Any job can grow into a zerg, but "swarm it less" only steers one.
+      const mode = said !== null && (isNewJob || said === 'zerg') ? said : value.mode
 
-      if (!isBusy(value)) {
+      if (isNewJob) {
         isOver = true
       }
 
-      if (mode !== null || (isOver && value.isShown)) {
+      if (mode !== value.mode || (isNewJob && value.isShown)) {
         await update($, hive, was => ({
           ...was,
-          mode: mode ?? was.mode,
-          isShown: isOver ? false : was.isShown,
+          mode,
+          isShown: isNewJob ? false : was.isShown,
         }))
       }
+    }
+
+    // A test run in the background ends here, long after its call came back.
+    if (e.origin.kind === 'task-notification' && value.check?.pending) {
+      await update($, hive, was => settled(was, e.text))
     }
 
     return next(e)
@@ -107,10 +115,11 @@ export const register: Register = on => {
       }
       const isFirst = isOver
       isOver = false
-      isAwake = true
       await update($, hive, was =>
         hatched(isFirst ? { ...EMPTY, mode: was.mode } : was, bee),
       )
+      // Last, so that a look which began before this bee cannot undo it.
+      isAwake = true
     }
 
     return spawn
@@ -130,21 +139,19 @@ export const register: Register = on => {
   })
 
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
-    const ran = await next(e)
     // Only the main agent sees the combined result, so only its check counts.
-    const run =
-      e.agentId === undefined && e.run_in_background !== true
-        ? testRun(e.command)
-        : null
+    const run = e.agentId === undefined ? testRun(e.command) : null
 
-    if (run !== null && ran.deny === undefined) {
-      const check = {
-        name: run.name,
-        verdict: verdict(run, ran.isError === true),
-      }
-      await update($, hive, was =>
-        was.bees.length > 0 ? { ...was, check } : was,
-      )
+    if (run === null) {
+      return next(e)
+    }
+
+    const at = await $.clock.now()
+    const ran = await next(e)
+    const check = ran.deny === undefined ? checkOf(run, ran) : null
+
+    if (check !== null) {
+      await update($, hive, was => checked(was, check, at))
     }
 
     return ran
