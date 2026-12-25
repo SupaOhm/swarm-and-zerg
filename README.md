@@ -71,9 +71,32 @@ You can also call a skill by name: `/swarm` in Claude Code, `$zerg` in Codex.
 
 ## The bees
 
-One bee for each agent that is really running, towing the name of its job. Yellow for a swarm, purple with red eyes for a zerg. When an agent finishes, its bee leaves. If an agent dies, the count says so.
+One bee for each agent that is really running. It tows the name of its job and the last thing it did, such as “edits cart.js.” Yellow for a swarm, purple with red eyes for a zerg.
 
-A line above your prompt keeps score. When the last bee is home, press **Copy receipt** there, or type `/hive`. The receipt holds counts, the time and the test result, and no task names or code. A copied one ends with this repo's install line.
+![Fifteen seconds of a real Claude Code session. Three bees fly behind the text, each towing its job and what it is doing. Two of them edit cart.js and bump into each other under the word BONK. When the tests pass, all three fly by in formation, towing the words “npm test passed.”](assets/bonk.gif)
+
+| You see | What happened |
+| --- | --- |
+| A bee flies off the top | Its agent finished. |
+| A bee flips over and falls | Its agent failed or was stopped. |
+| Two bees bonk, and a 💥 names a file | Both edited that file while they were out. Give it a look. |
+| The bees come back in formation | The tests passed, with everyone home. |
+| A pink elephant | You said “hallucinate.” It is not an agent, and nothing counts it. |
+
+The 💥 knows about edits made with Claude Code's own tools. A change made by a shell command, such as `sed -i`, gets past it.
+
+A line above your prompt keeps score. When the last bee is home, press **Copy receipt** there, or type `/hive`. This is the one from the run above:
+
+```text
+🐝 SWARM RECEIPT
+wave 1  🟩🟩🟩
+3 bees, 1 wave, 0:21 of work in 0:08
+about $0.02 at API prices
+1 file edited by more than one bee at once
+npm test passed
+```
+
+It holds counts, times, the cost and the test result, and no task names, file names or code. The cost is Claude Code's own estimate for the whole job, main agent included. On a subscription it is not a bill. A copied receipt ends with this repo's install line.
 
 It says the tests passed when the main agent ran them after every bee was home, and their own exit code said so. If a bee was still out, you pressed Esc, or the command was a pipe like `pytest | tail`, it says “ran, result unclear.” A run that goes on in the background counts once it ends.
 
@@ -87,7 +110,7 @@ Bees fly in the terminal's fullscreen view, on Claude Code 2.1.340 or later. `/t
 
 ### What the plugin can see
 
-It listens for Claude Code's own agent events, looks for “swarm” or “zerg” in your prompt to pick a color, and reads the main agent's shell commands, and how each test run ended, for the receipt. It saves one setting between sessions, whether the bees are quiet. It makes no network requests, runs no commands, and collects nothing.
+It listens for Claude Code's own agent events, and looks for “swarm,” “zerg” or “hallucinate” in your prompt. When an agent reads or edits a file, runs a command or visits a website, it notes which file, program or site, for the banner and the 💥. For the receipt it reads the main agent's shell commands, the exit code of each test run, and the session's cost. All of that is gone when the session ends. It saves one setting, whether the bees are quiet. It makes no network requests, runs no commands, and collects nothing.
 
 You don't have to take that on trust. Run `claude plugin validate .` in a clone of this repo, and Claude Code lists every hook and call the plugin uses.
 

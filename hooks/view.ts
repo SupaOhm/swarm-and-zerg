@@ -1,7 +1,9 @@
 // What the band shows, worked out once for every surface that draws it.
 import type { Hive } from '../types'
+import type { Job, Shows } from './flight'
 import {
   CHECK_WORDS,
+  clashOf,
   clock,
   elapsed,
   isBusy,
@@ -15,6 +17,8 @@ export type Row = {
   id: string
   task: string
   state: 'cooking' | 'landed' | 'lost'
+  /** The last thing it did, or nothing yet. */
+  deed: string
   time: string
 }
 
@@ -24,6 +28,8 @@ export type View = {
   /** One list of tones a wave, one tone a bee. */
   waves: Tone[][]
   facts: string
+  /** Which file bees met in, for as long as the run is on show. */
+  clash: string | null
   check: { text: string; tone: Tone } | null
   rows: Row[]
   more: number
@@ -55,6 +61,7 @@ export function viewOf(hive: Hive, room = MOST_ROWS): View {
     isBusy: busy,
     waves: groups.map(bees => bees.map(bee => TONES[bee.state])),
     facts: facts.filter(one => one !== null).join(', '),
+    clash: clashOf(hive)?.text ?? null,
     check:
       busy || hive.check === null
         ? null
@@ -68,9 +75,55 @@ export function viewOf(hive: Hive, room = MOST_ROWS): View {
       id: bee.id,
       task: bee.task,
       state: bee.state,
+      deed: bee.deed ?? '',
       time: clock((bee.endedAt ?? hive.now) - bee.startedAt),
     })),
     more: current.length - shown.length,
+  }
+}
+
+/** The sky never holds more than this many; the band counts them all. */
+const MOST_FLYING = 12
+
+export type SkyProps = Shows & {
+  mode: Hive['mode']
+  jobs: Job[]
+  /** The bees whose agent failed or was stopped. */
+  lost: string[]
+}
+
+/** What flies: a bee for each agent at work, and now and then something else. */
+export function skyOf(hive: Hive, elephant: number): SkyProps {
+  const bees = hive.isShown ? hive.bees : []
+  const landed = bees.filter(bee => bee.state === 'landed').length
+  const clash = hive.clashes.at(-1)
+  const hasPassed = !isBusy(hive) && landed > 0 && hive.check?.verdict === 'passed'
+
+  return {
+    mode: hive.mode,
+    jobs: bees
+      .map((bee, seed) => ({ ...bee, seed }))
+      .filter(isCooking)
+      .slice(0, MOST_FLYING)
+      .map(({ id, task, deed, seed }) => ({ id, task, deed, seed })),
+    lost: bees.filter(bee => bee.state === 'lost').map(bee => bee.id),
+    bonk:
+      clash === undefined
+        ? null
+        : {
+            key: `${clash.path} ${clash.bees.length}`,
+            file: clashOf(hive)?.file ?? '',
+            bees: clash.bees,
+          },
+    // Only tests that passed bring the bees back.
+    cheer: hasPassed
+      ? {
+          key: `${hive.check?.name} ${landed}`,
+          text: `${hive.check?.name} passed`,
+          bees: Math.min(MOST_FLYING, landed),
+        }
+      : null,
+    elephant: elephant > 0 ? { key: `${elephant}` } : null,
   }
 }
 
