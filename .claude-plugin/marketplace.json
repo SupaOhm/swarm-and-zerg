@@ -6,7 +6,9 @@
     {
       "name": "swarm-and-zerg",
       "source": "./",
-      "description": "Say \"swarm it\" and watch the bees. One bee per real subagent."
+      "description": "See what every Claude Code subagent is doing: each one is a bee flying around your terminal. Say \"swarm it\" to send some out. Seven xQc-inspired skills for parallel coding.",
+      "category": "development",
+      "tags": ["subagents", "swarm", "zerg", "multi-agent", "xqc"]
     }
   ]
 }

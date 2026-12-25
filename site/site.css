@@ -356,6 +356,10 @@ figcaption {
   margin-top: 16px;
 }
 
+.get .fine a {
+  white-space: nowrap;
+}
+
 .command {
   display: flex;
   align-items: center;

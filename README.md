@@ -4,7 +4,7 @@
 
 ![Pixel bees fly around a Claude Code session, one for each running agent. As each agent finishes a game, its arcade machine switches on.](assets/bees.gif)
 
-Say “swarm it” and your coding agent splits the job across real subagents. In Claude Code, each one is a bee that flies around your terminal until its work lands. “Zerg it” sends more of them, then a fresh second wave that tries to break what the first one built.
+Say “swarm it” and your coding agent splits the job across real subagents. In Claude Code you can see what every one of them is doing: each is a bee, flying around your terminal with the name of its job until the work lands. “Zerg it” sends more of them, then a fresh second wave that tries to break what the first one built.
 
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-SKILL.md-5865F2)](https://agentskills.io/specification)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -27,6 +27,8 @@ npx skills add SupaOhm/swarm-and-zerg
 ```
 
 Then start a new session. In Claude Code, pick one of the two, or every skill shows up twice.
+
+The skills are plain Markdown that you can read first. The plugin makes no network requests and collects nothing: [what the plugin can see](#what-the-plugin-can-see).
 
 <details>
 <summary>Older Claude Code, one skill only, one agent only, or all your projects</summary>
@@ -81,7 +83,11 @@ A line above your prompt keeps score. When the last bee is home, press **Copy re
 
 Bees fly in the terminal's fullscreen view, on Claude Code 2.1.340 or later. `/tui` switches to it. Anywhere else, or with reduced motion on, each bee gets a lane above the prompt instead. This has been tried in a Linux terminal only, so if it looks wrong in yours, [open an issue](https://github.com/SupaOhm/swarm-and-zerg/issues/new) with a screenshot.
 
-**What the plugin runs.** It listens for Claude Code's own agent events, looks for “swarm” or “zerg” in your prompt to pick a color, and reads the main agent's shell commands to spot a test run. It saves one setting between sessions, whether the bees are quiet. It makes no network requests, runs no commands, and collects nothing.
+### What the plugin can see
+
+It listens for Claude Code's own agent events, looks for “swarm” or “zerg” in your prompt to pick a color, and reads the main agent's shell commands to spot a test run. It saves one setting between sessions, whether the bees are quiet. It makes no network requests, runs no commands, and collects nothing.
+
+You don't have to take that on trust. Run `claude plugin validate .` in a clone of this repo, and Claude Code lists every hook and call the plugin uses.
 
 ## Six games, one prompt
 

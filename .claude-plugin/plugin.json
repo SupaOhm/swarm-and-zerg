@@ -1,11 +1,17 @@
 {
   "name": "swarm-and-zerg",
+  "displayName": "Swarm and Zerg",
   "version": "1.0.0",
-  "description": "Say \"swarm it\" and watch the bees. Seven xQc-inspired skills for parallel coding, plus a live hive: one bee per real subagent.",
+  "description": "See what every Claude Code subagent is doing: each one is a bee flying around your terminal. Say \"swarm it\" to send some out. Seven xQc-inspired skills for parallel coding.",
   "author": { "name": "SupaOhm", "url": "https://github.com/SupaOhm" },
-  "homepage": "https://github.com/SupaOhm/swarm-and-zerg",
+  "homepage": "https://supaohm.github.io/swarm-and-zerg/",
   "repository": "https://github.com/SupaOhm/swarm-and-zerg",
+  "documentationUrl": "https://github.com/SupaOhm/swarm-and-zerg#readme",
+  "supportUrl": "https://github.com/SupaOhm/swarm-and-zerg/issues",
+  "privacyPolicyUrl": "https://github.com/SupaOhm/swarm-and-zerg#what-the-plugin-can-see",
   "license": "MIT",
-  "keywords": ["swarm", "zerg", "subagents", "multi-agent", "xqc", "meme"],
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": ["subagents", "swarm", "zerg", "multi-agent", "parallel", "agent-status", "terminal", "vibe-coding", "xqc", "meme"],
+  "network": { "hosts": [] },
   "types": "./types/index.d.ts"
 }

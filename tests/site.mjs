@@ -52,6 +52,15 @@ for (const link of all(readme, /\]\((https:\/\/supaohm\.github\.io[^)]*)\)/g)) {
   const [address, id] = link.split('#')
   check(address === HOME && (id === undefined || page.includes(`id="${id}"`)), `dead link in the README: ${link}`)
 }
+// The listings read these from the manifest, and people follow them to the README's headings.
+const plugin = JSON.parse(read('.claude-plugin/plugin.json'))
+const headings = all(readme, /^#+ (.+)$/gm).map(text => text.toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-'))
+check(plugin.homepage === HOME, `the plugin's homepage is not this page: ${plugin.homepage}`)
+check(existsSync(join(root, plugin.icon)), `missing icon: ${plugin.icon}`)
+for (const id of [
+  ...all(readme, /\]\(#([^)]+)\)/g),
+  ...all(`${page} ${Object.values(plugin).join(' ')}`, new RegExp(`${REPO}#([\\w-]+)`, 'g')),
+]) check(id === 'readme' || headings.includes(id), `no such heading in the README: #${id}`)
 for (const skill of readdirSync(join(root, 'skills'))) {
   check(page.includes(`/skills/${skill}/SKILL.md`), `not on the page: ${skill}`)
 }
