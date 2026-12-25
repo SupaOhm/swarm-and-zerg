@@ -1,7 +1,7 @@
 {
   "name": "swarm-and-zerg",
   "displayName": "Swarm and Zerg",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "See what every Claude Code subagent is doing: each one is a bee flying around your terminal. Say \"swarm it\" to send some out. Seven xQc-inspired skills for parallel coding.",
   "author": { "name": "SupaOhm", "url": "https://github.com/SupaOhm" },
   "homepage": "https://supaohm.github.io/swarm-and-zerg/",
