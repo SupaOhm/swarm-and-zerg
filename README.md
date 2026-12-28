@@ -31,12 +31,21 @@ Then start a new session. In Claude Code, pick one of the two, or every skill sh
 The skills are plain Markdown that you can read first. The plugin makes no network requests and collects nothing: [what the plugin can see](#what-the-plugin-can-see).
 
 <details>
-<summary>Older Claude Code, one skill only, one agent only, or all your projects</summary>
+<summary>No Node.js, older Claude Code, one skill only, one agent only, or all your projects</summary>
 
 ```sh
 # Claude Code before 2.1.275, in two steps inside a session:
 #   /plugin marketplace add SupaOhm/swarm-and-zerg
 #   /plugin install swarm-and-zerg@swarm-and-zerg
+
+# Gemini CLI, Codex and GitHub Copilot CLI can install all seven skills without Node.js
+gemini extensions install https://github.com/SupaOhm/swarm-and-zerg
+
+codex plugin marketplace add SupaOhm/swarm-and-zerg
+codex plugin add swarm-and-zerg@swarm-and-zerg
+
+copilot plugin marketplace add SupaOhm/swarm-and-zerg
+copilot plugin install swarm-and-zerg@swarm-and-zerg
 
 # Zerg only
 npx skills add SupaOhm/swarm-and-zerg --skill zerg
