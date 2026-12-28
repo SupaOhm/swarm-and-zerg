@@ -164,6 +164,7 @@ button {
 code {
   font-family: var(--mono);
   font-weight: 700;
+  font-variant-ligatures: none;
   overflow-wrap: anywhere;
 }
 
@@ -274,6 +275,13 @@ h1 button {
   touch-action: manipulation;
 }
 
+/* A longer word, on a line of the same height. */
+h1 button.is-long {
+  padding-bottom: 0.08em;
+  font-size: 0.76em;
+  line-height: 1.21;
+}
+
 h1 button:hover {
   transform: rotate(-1.5deg) scale(1.02);
 }
@@ -287,8 +295,10 @@ h1 button:active {
   flex-wrap: wrap;
   width: fit-content;
   align-items: center;
+  align-content: flex-start;
   gap: 2px 10px;
-  min-height: 30px;
+  /* Room for a second line, so that nothing below it jumps. */
+  min-height: 48px;
   font: 700 15px/1.4 var(--mono);
 }
 
@@ -313,13 +323,14 @@ h1 button:active {
 
 .lead {
   max-width: 34ch;
-  margin-top: 14px;
+  margin-top: 6px;
   font-size: clamp(19px, 1.9vw, 23px);
   font-weight: 700;
   line-height: 1.4;
 }
 
 .run picture,
+.shot,
 .pair img,
 .cabinet {
   display: block;
@@ -335,7 +346,8 @@ h1 button:active {
   border-radius: 22px;
 }
 
-.run img {
+.run img,
+.shot img {
   display: block;
   width: 100%;
   height: auto;
@@ -510,6 +522,25 @@ figcaption {
   from {
     opacity: 0.95;
   }
+}
+
+/* ---- what the bees say */
+
+.night .shot {
+  border-color: #3a3050;
+  box-shadow: none;
+}
+
+.signs {
+  display: grid;
+  gap: 14px;
+  margin: 28px 0 24px;
+}
+
+.signs dt {
+  color: var(--honey);
+  font-size: 19px;
+  font-weight: 700;
 }
 
 /* ---- the receipts: a second is so many pixels of paper */
@@ -705,6 +736,67 @@ figcaption {
   margin-top: 36px;
   padding-top: 26px;
   border-top: 3px solid var(--ink);
+}
+
+/* ---- the page about subagents: one column to read */
+
+.how > * {
+  padding-inline: max(18px, calc((100% - 760px) / 2), env(safe-area-inset-left));
+}
+
+.how header {
+  padding-bottom: 0;
+}
+
+.how main {
+  padding-top: 8px;
+}
+
+.how h1 {
+  margin-top: clamp(28px, 5vw, 56px);
+  color: var(--grape);
+  font-size: clamp(42px, 7.4vw, 76px);
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  white-space: normal;
+}
+
+.how .lead {
+  margin-top: 20px;
+}
+
+.how h2 {
+  margin-top: 52px;
+  font-size: clamp(27px, 3.6vw, 38px);
+  word-spacing: 0.1em;
+}
+
+.how main p,
+.how main .command,
+.how main .shot {
+  margin-top: 14px;
+}
+
+.how .command code {
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.how main .fine {
+  margin-top: 44px;
+}
+
+.how main .shot + p {
+  margin-top: 30px;
+}
+
+kbd {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--honey);
+  font: 700 0.85em/1.4 var(--mono);
+  white-space: nowrap;
 }
 
 footer {

@@ -51,7 +51,7 @@
 
         <figure class="run">
           <picture>
-            <source id="still" media="(prefers-reduced-motion: reduce)" srcset="site/run.png" />
+            <source class="still" media="(prefers-reduced-motion: reduce)" srcset="site/run.png" />
             <img
               src="site/run.webp"
               width="960"
@@ -90,6 +90,34 @@
         </p>
         <div id="arcade" data-wait></div>
         <noscript><p>The games need JavaScript, and it is off in this browser.</p></noscript>
+      </section>
+
+      <section id="signs" class="night" data-dark>
+        <div class="split">
+          <div>
+            <h2>You can see what <em>every agent is doing.</em></h2>
+            <dl class="signs">
+              <div><dt>A bee tows its job.</dt><dd>Under that is the last thing it did, such as “edits cart.js.”</dd></div>
+              <div><dt>Two of them bonk.</dt><dd>Both edited the same file. Give it a look.</dd></div>
+              <div><dt>One flips over and falls.</dt><dd>Its agent failed, or was stopped.</dd></div>
+              <div><dt>They come back in formation.</dt><dd>The tests passed, with everyone home.</dd></div>
+              <div><dt>A pink elephant goes by.</dt><dd>You said “hallucinate.” It is not an agent.</dd></div>
+            </dl>
+            <p class="fine"><a href="subagents/">All the ways to watch subagents</a></p>
+          </div>
+          <figure>
+            <picture class="shot">
+              <source class="still" media="(prefers-reduced-motion: reduce)" srcset="site/bonk.png" />
+              <img
+                src="site/bonk.webp"
+                width="800"
+                height="510"
+                loading="lazy"
+                alt="Fifteen seconds of a real Claude Code session. Three bees fly behind the text, each towing its job and what it is doing. Two of them edit cart.js and bump into each other under the word BONK. When the tests pass, all three fly by in formation."
+              />
+            </picture>
+          </figure>
+        </div>
       </section>
 
       <section id="receipts" class="honey">

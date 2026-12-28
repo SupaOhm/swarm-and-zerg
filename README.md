@@ -83,6 +83,8 @@ One bee for each agent that is really running. It tows the name of its job and t
 | The bees come back in formation | The tests passed, with everyone home. |
 | A pink elephant | You said “hallucinate.” It is not an agent, and nothing counts it. |
 
+Claude Code has ways of its own to look closer at one agent: [every way to watch subagents](https://supaohm.github.io/swarm-and-zerg/subagents/).
+
 The 💥 knows about edits made with Claude Code's own tools. A change made by a shell command, such as `sed -i`, gets past it.
 
 A line above your prompt keeps score. When the last bee is home, press **Copy receipt** there, or type `/hive`. This is the one from the run above:

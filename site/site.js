@@ -16,6 +16,8 @@ const REVIEWS = ['try to break it', 'read the diff', 'rerun the tests', 'click e
 // The order in which the agents of the real run finished their games.
 const LANDINGS = ['swatter', 'bug-rush', 'hive-stack', 'bee-line', 'honey-drop', 'ghost-pong']
 const FLIGHT = 0.95
+const WORDS = ['swarm it.', 'zerg it.', 'hallucinate.']
+const FILES = ['cart.js', 'utils.py', 'App.tsx', 'README.md']
 
 // ---- how a bee looks
 
@@ -111,7 +113,7 @@ function readPrint() {
 
 /** Somewhere a bee can be seen, if there is such a place. */
 function clearing() {
-  const solid = [...document.querySelectorAll('.run picture, .command, .slip, .cabinet, .pair img')].map(one => one.getBoundingClientRect())
+  const solid = [...document.querySelectorAll('h1, .run picture, .shot, .command, .slip, .cabinet, .pair img')].map(one => one.getBoundingClientRect())
   const words = print.map(({ left, right, top, bottom }) => ({ left, right, top: top - scrollY, bottom: bottom - scrollY }))
   const taken = [...solid, ...words].filter(box => box.bottom > 0 && box.top < sky.height)
   let x = 0
@@ -136,16 +138,26 @@ function fly(bee, dt, now) {
     bee.turnAt = now + between(2.5, 5)
   }
 
+  // One of the two that are about to meet head to head: 0 on the left, 1 on the right.
+  const clash = bee.run?.clash
+  const side = clash?.hitAt === null ? clash.pair.indexOf(bee) : -1
+
+  if (side >= 0) {
+    bee.goalX = clash.x + (side === 0 ? -0.42 : 0.42) * bee.size
+    bee.goalY = clash.y
+  }
+
   const dx = bee.goalX - bee.x
   const dy = bee.goalY - bee.y
   const far = Math.hypot(dx, dy) || 1
-  const speed = bee.isLeaving ? 520 : Math.min(bee.pace, far * 1.5)
-  const grip = Math.min(1, dt * 1.8)
+  const speed = bee.isLeaving ? 520 : side >= 0 ? Math.min(620, far * 6) : Math.min(bee.pace, far * 1.5)
+  const grip = Math.min(1, dt * (side >= 0 ? 7 : 1.8))
   bee.vx += ((dx / far) * speed - bee.vx) * grip
   bee.vy += ((dy / far) * speed - bee.vy) * grip
   bee.x += bee.vx * dt
   bee.y += bee.vy * dt
   if (Math.abs(bee.vx) > 14) bee.isRight = bee.vx > 0
+  if (side >= 0) bee.isRight = side === 0
 
   return !(bee.isLeaving && (bee.x < -200 || bee.x > sky.width + 200))
 }
@@ -177,6 +189,48 @@ function drawSky(now) {
   }
 }
 
+// ---- what flies in front of the page
+
+const picture = Object.assign(new Image(), { src: 'site/elephant.png' })
+let elephant = null
+
+/** A label with its left end at x, on a ground of its own. Returns how wide it is. */
+function drawLabel(ctx, text, x, y, size) {
+  ctx.font = `700 ${size}px "JetBrains Mono", ui-monospace, monospace`
+  ctx.textBaseline = 'middle'
+  ctx.textAlign = 'left'
+  const width = ctx.measureText(text).width + size
+  ctx.fillStyle = '#14101f'
+  ctx.fillRect(x, y - size * 0.9, width, size * 1.8)
+  ctx.fillStyle = '#ffc62e'
+  ctx.fillText(text, x + size / 2, y + 1)
+
+  return width
+}
+
+/** It crosses the page once, on its ears, and nothing counts it. */
+function drawElephant(ctx, dt, now) {
+  const pixel = front.width < 720 ? 5 : 7
+  const width = 30 * pixel
+  const y = elephant.y + Math.sin(now * 1.4) * 14
+  elephant.x -= dt * (front.width < 720 ? 120 : 230)
+  ctx.imageSmoothingEnabled = false
+  ctx.drawImage(picture, (Math.floor(now * 2.5) % 2) * 30, 0, 30, 18, elephant.x, y, width, 18 * pixel)
+  ctx.imageSmoothingEnabled = true
+  const tow = drawLabel(ctx, 'not an agent', elephant.x + width + 10, y + 10 * pixel, 14)
+
+  if (elephant.x < -width - 10 - tow) {
+    elephant = null
+    hive.innerHTML = '<b>HALLUCINATED</b>0 agents, 0 elephants'
+  }
+}
+
+function drawBonk(ctx, { x, y, file }, age) {
+  const text = `BONK! ${file}`
+  const half = text.length * 7 + 12
+  drawLabel(ctx, text, Math.min(Math.max(x, half + 8), front.width - half - 8) - half, y - 62 - age * 20, 22)
+}
+
 // ---- six bees, six machines
 
 function send() {
@@ -191,11 +245,22 @@ function send() {
 
     return { machine: machines.find(one => one.name === name), delay: 0.15 + i * 0.24, age: 0, bee, x: sky.width * between(0.1, 0.9), y: -60 }
   })
-  document.body.append(front.canvas)
-  front.fit()
 }
 
 function drawFront(dt, now) {
+  const bonked = now - (run?.clash?.hitAt ?? -Infinity)
+  const isFlying = flights.length > 0
+
+  if (!isFlying && elephant === null && bonked > 1.8) {
+    front.canvas.remove()
+    return
+  }
+
+  if (!front.canvas.isConnected) {
+    document.body.append(front.canvas)
+    front.fit()
+  }
+
   front.ctx.clearRect(0, 0, front.width, front.height)
   flights = flights.filter(flight => {
     flight.age += dt
@@ -226,10 +291,9 @@ function drawFront(dt, now) {
     return true
   })
 
-  if (flights.length === 0) {
-    front.canvas.remove()
-    settle()
-  }
+  if (elephant !== null) drawElephant(front.ctx, dt, now)
+  if (bonked < 1.8) drawBonk(front.ctx, run.clash, bonked)
+  if (isFlying && flights.length === 0) settle()
 }
 
 /** A few bees are always about, each with a job to do. */
@@ -265,19 +329,53 @@ function burst(count, { isZerg, jobs, wait = 0 }) {
   }, wait)
 }
 
+/** Two agents edit one file, as they sometimes do, so their bees bump heads. */
+function clash(mine) {
+  setTimeout(() => {
+    const pair = bees.filter(bee => bee.run === mine && !bee.isLeaving).slice(0, 2).sort((a, b) => a.x - b.x)
+    if (mine !== run || pair.length < 2) return
+    const [x, y] = clearing()
+    const now = performance.now() / 1000
+    for (const bee of pair) bee.leavesAt = Math.max(bee.leavesAt, now + 5)
+    mine.clash = { pair, x, y, file: FILES[Math.floor(Math.random() * FILES.length)], hitAt: null }
+  }, 1900)
+}
+
+function bump(now) {
+  const { pair, hitAt } = run?.clash ?? {}
+  if (hitAt !== null || !pair.every(bee => Math.hypot(bee.goalX - bee.x, bee.goalY - bee.y) < 24)) return
+  run.clash.hitAt = now
+  pair.forEach((bee, side) => {
+    const way = side === 0 ? -1 : 1
+    Object.assign(bee, { vx: way * 440, vy: -220, goalX: bee.x + way * 280, goalY: bee.y - 60, turnAt: now + 1.1 })
+  })
+}
+
 say.addEventListener('click', () => {
   if (isQuiet) {
     hive.textContent = 'The bees are quiet. Try /hive loud.'
     return
   }
 
-  const isZerg = say.textContent.startsWith('zerg')
+  const word = say.textContent
+  const isZerg = word === 'zerg it.'
+  say.textContent = WORDS[(WORDS.indexOf(word) + 1) % WORDS.length]
+  say.classList.toggle('is-long', say.textContent.length > 9)
   // Bees that were already out go home first, so the count starts from nothing.
   for (const bee of bees) if (bee.run !== null) bee.leavesAt = 0
+  elephant = null
+
+  if (word === 'hallucinate.') {
+    run = null
+    elephant = { x: sky.width + 10, y: Math.max(20, hive.getBoundingClientRect().bottom + 20) }
+    hive.innerHTML = '<b>HALLUCINATING</b>0 agents, 1 elephant'
+    return
+  }
+
   run = { isZerg, total: isZerg ? 16 : 6, landed: 0, since: performance.now(), shown: '' }
   burst(isZerg ? 12 : 6, { isZerg, jobs: [...JOBS].sort(() => Math.random() - 0.5) })
   if (isZerg) burst(4, { isZerg, jobs: REVIEWS, wait: 2600 })
-  say.textContent = isZerg ? 'swarm it.' : 'zerg it.'
+  clash(run)
 })
 
 /** The line the plugin keeps above the prompt, for the bees on this page. */
@@ -287,7 +385,8 @@ function drawHive(now) {
   const seconds = Math.floor((now * 1000 - run.since) / 1000)
   const count = [out > 0 && `${out} cooking`, run.landed > 0 && `${run.landed} landed`].filter(Boolean).join(', ')
   const text = `${run.isZerg ? 'ZERG' : 'SWARM'}${out > 0 ? 'ING' : ''}`
-  const line = `${count}, 0:${String(seconds).padStart(2, '0')}`
+  const met = run.clash?.hitAt ? ` 💥 2 bees in ${run.clash.file}` : ''
+  const line = `${count}, 0:${String(seconds).padStart(2, '0')}${met}`
 
   if (run.shown !== text + line) {
     run.shown = text + line
@@ -318,21 +417,22 @@ function frame(at) {
     if (!isHere && bee.run !== null && bee.run === run) run.landed += 1
     return isHere
   })
+  bump(now)
   drawSky(now)
   drawHive(now)
-  if (flights.length > 0) drawFront(dt, now)
+  drawFront(dt, now)
   requestAnimationFrame(frame)
 }
 
 // ---- /hive quiet, /hive loud
 
 const quiet = $('#quiet')
-const still = $('#still')
+const stills = document.querySelectorAll('.still')
 
 function hush(isNowQuiet) {
   isQuiet = isNowQuiet
   quiet.textContent = isQuiet ? '/hive loud' : '/hive quiet'
-  still.media = isQuiet ? 'all' : 'not all'
+  for (const still of stills) still.media = isQuiet ? 'all' : 'not all'
   for (const one of machines) one.isStill = isQuiet
 
   if (isQuiet) {
@@ -340,6 +440,7 @@ function hush(isNowQuiet) {
     flights = []
     bees = []
     run = null
+    elephant = null
     front.canvas.remove()
     hive.textContent = 'Go on, press it.'
     sky.ctx.clearRect(0, 0, sky.width, sky.height)

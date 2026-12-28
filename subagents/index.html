@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to see what your Claude Code subagents are doing</title>
+    <meta
+      name="description"
+      content="Five ways to watch Claude Code subagents while they work: the list under the prompt, /tasks, the transcript files, the keys that stop them, and a plugin that turns each one into a bee."
+    />
+    <meta name="theme-color" content="#ffc62e" />
+    <link rel="canonical" href="https://supaohm.github.io/swarm-and-zerg/subagents/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://supaohm.github.io/swarm-and-zerg/subagents/" />
+    <meta property="og:title" content="How to see what your Claude Code subagents are doing" />
+    <meta property="og:description" content="Four ways that are built in, and one with bees." />
+    <meta property="og:image" content="https://supaohm.github.io/swarm-and-zerg/site/social.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="The words “swarm it.” on yellow honeycomb, with pixel bees around them." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="../site/icon.png" />
+    <link rel="apple-touch-icon" href="../site/icon.png" />
+    <link rel="preload" href="../site/fonts/inter-black.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../site/site.css" />
+  </head>
+  <body class="how">
+    <header class="honey">
+      <nav>
+        <a class="brand" href="../"><img src="../site/icon.png" width="34" height="34" alt="" />Swarm and Zerg</a>
+        <a class="chip" href="https://github.com/SupaOhm/swarm-and-zerg">GitHub</a>
+      </nav>
+      <h1>See what your Claude Code subagents are doing</h1>
+      <p class="lead">Four ways that are built in, and one with bees.</p>
+    </header>
+
+    <main class="honey">
+      <h2>1. Look under the prompt</h2>
+      <p>
+        Subagents that run in the background are listed below the prompt, each with its job, its time and
+        its tokens. While any are running, Claude Code shows “↓ to manage”: press <kbd>↓</kbd> to go into
+        the list, and <kbd>Esc</kbd> to come back out.
+      </p>
+
+      <h2>2. Read along with one</h2>
+      <p>
+        Type <code>/tasks</code>, pick a subagent and press <kbd>Enter</kbd>. That opens its transcript.
+      </p>
+      <p>
+        One that has finished stays in the list for 30 seconds. On Claude Code 2.1.319 or later you can still
+        open some of the older ones, under “Earlier in this session.”
+      </p>
+
+      <h2>3. Follow the files</h2>
+      <p>Each subagent writes down what it does, while it does it, in a file of its own:</p>
+      <div class="command">
+        <code>~/.claude/projects/&lt;project&gt;/&lt;session&gt;/subagents/agent-&lt;id&gt;.jsonl</code>
+      </div>
+      <p>
+        This follows the newest one and prints a line for every tool it uses. It needs
+        <a href="https://jqlang.org">jq</a>. Leave it running in a second terminal, and press
+        <kbd>Ctrl+C</kbd> to stop.
+      </p>
+      <div class="command">
+        <code
+          >tail -n +1 -f "$(ls -t ~/.claude/projects/*/*/subagents/agent-*.jsonl | head -1)" | jq -r
+          '.message.content[]? | objects | select(.type == "tool_use") | "\(.name) \(.input.description //
+          .input.file_path // .input.command // .input.url // "")"'</code
+        >
+      </div>
+      <p>Claude Code deletes these files after 30 days, unless you change <code>cleanupPeriodDays</code>.</p>
+
+      <h2>4. Stop them</h2>
+      <p>
+        <kbd>Ctrl+X</kbd> <kbd>Ctrl+K</kbd>, twice within three seconds, stops every background subagent in
+        the session. <kbd>Ctrl+B</kbd> stops nothing. It moves a running one to the background, so that you
+        can go on typing. In tmux, press that one twice.
+      </p>
+
+      <h2>5. Turn them into bees</h2>
+      <p>
+        The list says that they are running, and a transcript shows one of them. To see what all of them are
+        doing at once, there is <a href="../">Swarm and Zerg</a>, a free plugin that this page is part of.
+        Each subagent becomes a bee that flies around your terminal, towing its job and the last thing it
+        did. When two of them edit one file they bump into each other, and the file is named.
+      </p>
+      <picture class="shot">
+        <source media="(prefers-reduced-motion: reduce)" srcset="../site/bonk.png" />
+        <img
+          src="../site/bonk.webp"
+          width="800"
+          height="510"
+          loading="lazy"
+          alt="Fifteen seconds of a real Claude Code session. Three bees fly behind the text, each towing its job and what it is doing. Two of them edit cart.js and bump into each other under the word BONK. When the tests pass, all three fly by in formation."
+        />
+      </picture>
+      <p>Paste this into Claude Code, then start a new session:</p>
+      <div class="command">
+        <code>/plugin install swarm-and-zerg <span>--marketplace</span> <span>SupaOhm/swarm-and-zerg</span></code>
+      </div>
+      <p>
+        Bees fly on Claude Code 2.1.340 or later, in its fullscreen view, which <code>/tui</code> turns on.
+        They have only been tried in a Linux terminal. The plugin makes no network requests and collects
+        nothing: <a href="https://github.com/SupaOhm/swarm-and-zerg#what-the-plugin-can-see">what it can see</a>.
+      </p>
+
+      <p class="fine">
+        Checked on 28 December 2026 against the Claude Code docs on
+        <a href="https://code.claude.com/docs/en/sub-agents">subagents</a> and
+        <a href="https://code.claude.com/docs/en/interactive-mode">keys</a>. Something changed?
+        <a href="https://github.com/SupaOhm/swarm-and-zerg/issues/new">Say so</a>.
+      </p>
+    </main>
+
+    <footer class="night">
+      <p>This is a fan project. It is not made or endorsed by xQc, Anthropic or Blizzard.</p>
+      <p class="links">
+        <a href="../">Swarm and Zerg</a>
+        <a href="../#games">Six games made by bees</a>
+        <a href="https://github.com/SupaOhm/swarm-and-zerg">GitHub</a>
+      </p>
+    </footer>
+  </body>
+</html>
