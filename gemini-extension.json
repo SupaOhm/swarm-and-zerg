@@ -1,0 +1,5 @@
+{
+  "name": "swarm-and-zerg",
+  "version": "1.1.0",
+  "description": "Say \"swarm it\" and your agent splits the job across subagents, then checks the result. Seven xQc-inspired skills for parallel coding, fan-made."
+}

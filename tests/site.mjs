@@ -76,6 +76,9 @@ for (const id of [
   ...all(readme, /\]\(#([^)]+)\)/g),
   ...all(`${Object.values(pages).join(' ')} ${Object.values(plugin).join(' ')}`, new RegExp(`${REPO}#([\\w-]+)`, 'g')),
 ]) check(id === 'readme' || headings.includes(id), `no such heading in the README: #${id}`)
+// Gemini CLI reads a manifest of its own.
+const gemini = JSON.parse(read('gemini-extension.json'))
+check(gemini.name === plugin.name && gemini.version === plugin.version, `gemini-extension.json is for ${gemini.name} ${gemini.version}, and the plugin is ${plugin.name} ${plugin.version}`)
 for (const skill of readdirSync(join(root, 'skills'))) {
   check(page.includes(`/skills/${skill}/SKILL.md`), `not on the page: ${skill}`)
 }
